@@ -5,7 +5,7 @@ compatibility_date = "2026-12-13"
 [[d1_databases]]
 binding = "DB"
 database_name = "xiooy-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "e3e3b324-75a0-4ba5-a5eb-3bf7e5a6ab38"
 
 [vars]
 APP_ENV = "production"
