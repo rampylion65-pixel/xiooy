@@ -1,16 +1,25 @@
 name = "xiooy-api"
 main = "worker/index.ts"
-compatibility_date = "2026-12-13"
-
-[[d1_databases]]
+compatibility_date = "2024-11-27"
+workers_dev = true
+[[ d1_databases ]]
 binding = "DB"
 database_name = "xiooy-db"
-database_id = "e3e3b324-75a0-4ba5-a5eb-3bf7e5a6ab38"
-
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+[[ kv_namespaces ]]
+binding = "JOBS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
 [vars]
-APP_ENV = "production"
+ORACLE_BASE_URL = "https://mp3.xiooy.com"
+ALLOWED_ORIGIN = "https://xiooy.com"
 
-# Route API requests on your custom domain to this Worker.
+[triggers]
+crons = ["*/30 * * * *"]
+
 [[routes]]
 pattern = "xiooy.com/api/*"
+zone_name = "xiooy.com"
+
+[[routes]]
+pattern = "www.xiooy.com/api/*"
 zone_name = "xiooy.com"

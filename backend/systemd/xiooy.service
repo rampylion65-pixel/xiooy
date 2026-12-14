@@ -1,0 +1,22 @@
+[Unit]
+Description=Xiooy YouTube processing API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=xiooy
+Group=xiooy
+WorkingDirectory=/opt/xiooy
+EnvironmentFile=/etc/xiooy/env
+Environment=XIOOY_DOWNLOADS=/var/lib/xiooy/downloads
+ExecStart=/opt/xiooy/bin/gunicorn --bind 127.0.0.1:8080 --workers 2 --threads 4 --timeout 3600 app:app
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/var/lib/xiooy
+
+[Install]
+WantedBy=multi-user.target

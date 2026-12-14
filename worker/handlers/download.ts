@@ -1,0 +1,4 @@
+import type { Context } from "hono";
+import { signedOracleFetch } from "../middleware/hmac";
+import { parseYouTube } from "../youtube";
+export async function downloadHandler(c:Context){const b=c.get("body") as any;let parsed;try{parsed=parseYouTube(b.url)}catch(e){return c.json({error:(e as Error).message},400)}if(!["mp3","mp4","thumb"].includes(b.format))return c.json({error:"Unsupported format."},400);try{const r=await signedOracleFetch(c.env,"/download",{method:"POST",body:JSON.stringify({url:parsed.url,format:b.format})});if(!r.ok){const d=await r.json().catch(()=>({error:"Download unavailable."}));return c.json(d,r.status as any)}return new Response(r.body,{headers:{"Content-Type":r.headers.get("Content-Type")||"application/octet-stream","Content-Disposition":r.headers.get("Content-Disposition")||"attachment; filename=xiooy-download","Cache-Control":"no-store"}})}catch{return c.json({error:"Processing server unavailable."},502)}}

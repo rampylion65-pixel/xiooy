@@ -1,0 +1,4 @@
+import { Download, Film, Image as ImageIcon, Music } from "lucide-react";
+import { durationLabel } from "../lib/format";
+import type { ResolveResult } from "../lib/api";
+export function SingleResult({data,onDownload,busy}:{data:ResolveResult;onDownload:(f:"mp3"|"mp4"|"thumb")=>void;busy:boolean}){return <section className="glass result"><img className="video-thumb" src={data.thumbnail} alt="YouTube video thumbnail"/><div className="result-info"><h2>{data.title}</h2><p>{data.author} <span>·</span> {durationLabel(data.duration)}</p></div><div className="download-actions"><button onClick={()=>onDownload("mp3")} disabled={busy}><Music/> MP3 · 192kbps</button><button onClick={()=>onDownload("mp4")} disabled={busy}><Film/> MP4</button><button onClick={()=>onDownload("thumb")} disabled={busy}><ImageIcon/> Thumbnail</button></div><p className="fineprint"><Download size={13}/> Only download content you own or have permission to use.</p></section>}
