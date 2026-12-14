@@ -1,4 +1,4 @@
-name = "xiooy-api"
+name = "xiooy"
 main = "worker/index.ts"
 compatibility_date = "2024-11-27"
 workers_dev = true
