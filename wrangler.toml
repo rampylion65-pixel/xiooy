@@ -1,14 +1,18 @@
+cat > wrangler.toml <<'EOF'
 name = "xiooy"
 main = "worker/index.ts"
 compatibility_date = "2024-11-27"
 workers_dev = true
-[[ d1_databases ]]
+
+[[d1_databases]]
 binding = "DB"
 database_name = "xiooy-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
-[[ kv_namespaces ]]
+database_id = "e3e3b324-75a0-4ba5-a5eb-3bf7e5a6ab38"
+
+[[kv_namespaces]]
 binding = "JOBS"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "6e4e3b2a0a5f403d9e2137d7c6a64838"
+
 [vars]
 ORACLE_BASE_URL = "https://mp3.xiooy.com"
 ALLOWED_ORIGIN = "https://xiooy.com"
@@ -19,7 +23,4 @@ crons = ["*/30 * * * *"]
 [[routes]]
 pattern = "xiooy.com/api/*"
 zone_name = "xiooy.com"
-
-[[routes]]
-pattern = "www.xiooy.com/api/*"
-zone_name = "xiooy.com"
+EOF
