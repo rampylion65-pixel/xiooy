@@ -1,0 +1,16 @@
+name = "xiooy-api"
+main = "worker/index.ts"
+compatibility_date = "2026-12-13"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "xiooy-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+APP_ENV = "production"
+
+# Route API requests on your custom domain to this Worker.
+[[routes]]
+pattern = "xiooy.com/api/*"
+zone_name = "xiooy.com"
