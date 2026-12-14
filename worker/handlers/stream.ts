@@ -1,6 +1,6 @@
-import type { Context } from "hono";
+import type { AppContext } from "../types";
 import { signedOracleFetch } from "../middleware/hmac";
-export async function streamJob(c:Context){
+export async function streamJob(c:AppContext){
   const id=c.req.param("id");
   const exists=await c.env.DB.prepare("SELECT id FROM jobs WHERE id=?").bind(id).first();
   if(!exists)return c.json({error:"Job not found."},404);
