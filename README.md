@@ -1,166 +1,119 @@
-# Xiooy
+# XIOOY — Render Free Deployment
 
-YouTube-only single-video and playlist utility. Use it only for content you own or have permission to download. The service does not bypass YouTube sign-in, age, region, membership, or other access restrictions.
+YouTube MP4, MP3, JPG thumbnail ra playlist MP3 ZIP tools, Founder page (Trader Pasang), 24 original English blog guides, sitemap, robots, responsive mobile UI.
 
-## Architecture
+Yo project tapai ko purano app.py ko playlist/MP3 ZIP ra background progress concept lai base banayera Render Free ko lagi redesign gareko ho. Original app.py change gareko chaina.
 
-- Vite 5 / React 18 / TypeScript / Tailwind / Framer Motion frontend.
-- Cloudflare Worker + Hono API, D1 job/rate-limit records, KV status cache and Turnstile.
-- Oracle Cloud Always Free ARM VM runs Python, yt-dlp and FFmpeg. It binds to `127.0.0.1:8080` only.
-- cloudflared publishes the VM API at `https://mp3.xiooy.com`; no inbound application port is opened.
-- Worker-to-VM calls use HMAC-SHA256 with a 60-second timestamp window.
+## 1. GitHub ma upload garnus
 
-**Important operational notes:** Oracle Always Free capacity is region-dependent and not guaranteed. Free-tier quotas and eligibility can change. Domain registration is excluded. Cloudflare's current free-plan limits apply. The project does not guarantee $0 usage in every region/account, and you should monitor Oracle and Cloudflare quotas. Do not enable paid resources.
+1. ZIP extract garnus.
+2. https://github.com/new kholera free repository banaunus. Repository name **xiooy**.
+3. **Add file → Upload files** (empty repo ma "uploading an existing file") click garnus.
+4. Extract bhayeko folder bhitra ko files ra folders sabai upload garnus. Repository ko root mai app.py, Dockerfile, requirements.txt, render.yaml, articles.json, templates/ ra static/ hunu parchha. Extra nested xiooy folder nabanaunus.
+5. Commit changes garnus. Private repository pani connect garna milchha.
 
-## Requirements
+Git Bash use garne ho bhane folder kholera:
+```bash
+git init
+git add .
+git commit -m "Deploy XIOOY"
+git branch -M main
+git remote add origin https://github.com/YOUR-USERNAME/xiooy.git
+git push -u origin main
+```
+YOUR-USERNAME lai tapai ko GitHub username le replace garnus. GitHub ma sign-in/authorization garnu parna sakchha.
 
-Node.js 20+, npm, Cloudflare account with Workers/Pages/D1/KV/Turnstile, and an Oracle Cloud account with an eligible Always Free Ampere A1 instance. Configure a Turnstile widget for `xiooy.com` and `www.xiooy.com`.
+## 2. Render ma deploy garnus (free)
 
-## 1. Oracle VM
+1. https://dashboard.render.com/ ma GitHub account bata sign in garnus.
+2. New → Web Service.
+3. xiooy GitHub repository select garnus. GitHub le permission mage xiooy repo ko access dinus.
+4. Settings:
+   - Name: xiooy (available chaina bhane xiooy-app)
+   - Language / Runtime: Docker (Python runtime choose nagarnus)
+   - Branch: main
+   - Root Directory: blank, repository root
+   - Region: Singapore (available bhaye; natra any available region)
+   - Dockerfile Path: ./Dockerfile
+   - Instance Type: Free (paid option choose nagarnus)
+   - Health Check Path: /health
+5. Environment Variables ma SITE_URL = https://xiooy.com, TRUST_PROXY = 1 rakhnu.
+6. Deploy Web Service click garnus ra build logs hernus. Dockerfile le Python, FFmpeg, Node.js ra yt-dlp install garchha; build/start commands manually set garnu pardaina.
+7. Render le diyeko actual https://YOUR-SERVICE.onrender.com URL kholera home, MP3, thumbnail, blog ra founder page hernus.
 
-Create an Always Free Ampere A1 VM, Ubuntu 22.04. Ensure your account actually has Always Free capacity before proceeding.
+Alternative: New → Blueprint bata repository connect garda included render.yaml le free Docker web service banaune configuration dinchha. Web Service ra Blueprint dubai nagarnus; euta matra use garnus.
+
+**Billing:** Free instance ra free workspace choose garnus. Bank card add garnu awashyak hudaina bhane add nagarnus. Render pricing/free limits change huna sakchhan; dashboard ko current plan confirm garnus. Free limit exceed bhaye service suspend huna sakchha. Domain renewal, tapai ko network ra external charges chuttai hun.
+
+## 3. xiooy.com domain Cloudflare sanga connect garnus
+
+Render deploy successful bhayepachhi:
+
+1. Render service → Settings → Custom Domains → Add Custom Domain → xiooy.com.
+2. Render ma www.xiooy.com automatic add bhayena bhane add garnus, yadi www pani use garna chahanu hunchha.
+3. https://dash.cloudflare.com → xiooy.com → DNS → Records.
+4. Afnai service ko actual Render address copy garnus (example matra: xiooy.onrender.com).
+5. Yo record banaunus:
+
+| Type | Name | Target | Proxy | TTL |
+|---|---|---|---|---|
+| CNAME | @ | actual-name.onrender.com | DNS only (grey cloud) | Auto |
+| CNAME | www | actual-name.onrender.com | DNS only (grey cloud) | Auto |
+
+Root/www ma purano conflicting website record matra replace garnus. Email ko MX/TXT ra unrelated subdomain ko records delete nagarnus. Render ko instruction anusar root/www ko conflicting AAAA hataunus. DNS change le purano website replace hunchha, tesaile use ma chha bhane pahile backup garnus.
+
+6. Render ma Verify button click garnus. Certificate issue huna time lagna sakchha.
+7. https://xiooy.com kholera check garnus. SSL Render le manage garchha. Cloudflare Tunnel chaidaina. DNS only rakhnu sajilo chha. Pachi orange cloud use garne ho bhane TLS Full (strict) set garnus, Flexible nagarnus.
+
+Official guides:
+- https://render.com/docs/free
+- https://render.com/docs/docker
+- https://render.com/docs/custom-domains
+- https://render.com/docs/configure-cloudflare-dns
+- https://render.com/pricing
+
+## 4. SEO and Search Console
+
+- Public sitemap: https://xiooy.com/sitemap.xml (32 unique URLs)
+- Robots: https://xiooy.com/robots.txt
+- Blog: https://xiooy.com/blog (24 original English short guides)
+- Founder: https://xiooy.com/founder (tapai ko supplied text)
+- Pratyek article ma title, description, canonical URL, article structured data ra related links chhan.
+- Google Search Console: https://search.google.com/search-console
+  1. Domain property ma xiooy.com add garnus.
+  2. Google le diyeko verification TXT Cloudflare DNS ma add garnus.
+  3. Verification pachi Sitemaps ma sitemap.xml submit garnus.
+  4. Important pages URL Inspection bata check garnus.
+- Google ranking, traffic ya indexing guarantee hudaina. Posts lai original screenshots, examples, creator experience ra timely updates le improve garnu ramro. Articles edit garna build_articles.py change garera python build_articles.py run garnus, athawa articles.json direct edit garnus.
+
+## 5. Important free server limits
+
+- 15 minutes inactive huda Render sleep hunchha; next visitor aaye start hunchha, around one minute lagna sakchha. Tapai ko PC off bhaye pani cloud service independent chha.
+- Free workspace ma current bandwidth/storage/compute caps chhan. Public website ma downloads le bandwidth quickly consume garchha. Current pricing hernus.
+- App limit: one media job at a time; 3 jobs / 10 minutes per client, global 12 / 10 minutes; thumbnail rate limits separate.
+- MP4 360/480/720p ceiling; MP3 128/192/320 kbps encoding; source quality ra formats availability ma depend garchha.
+- Single video: up to 20 min. Playlist: first 5 entries, each up to 10 min.
+- Final file/ZIP: 80 MiB maximum. Temporary processing budget: about 240 MiB per active job. Job timeout: 7 minutes.
+- Up to 4 completed jobs are retained for about 20 minutes; earlier deletion/restart possible. Files permanent storage hoina.
+- Free cloud server ko IP lai YouTube le deny garna sakchha. Bot verification, private/restricted content ra other unsupported formats lai bypass garne features chainan. Account password/cookies required chainan. Media downloads working guarantee hudaina.
+- YouTube ko terms ra copyright permissions follow garnus. Afno media, explicitly permitted content ra platform le allow gareko download ko lagi matra use garnus. Original creator exports/official methods preferable.
+- Site ma ad network, tracking analytics, login, paid database ya paid API chaina.
+- 24 blog posts ko content automatically publishable chha tara live Google SEO performance test gareko chaina. Privacy/terms pages draft general text hun; public launch agadi tapai le actual operator details ra policies review garnus.
+
+## 6. Test / local development
+
+Python 3.12+, FFmpeg, Node 22+ system PATH ma install garnus.
 
 ```bash
-sudo apt update && sudo apt install -y python3 python3-pip python3-venv ffmpeg curl ufw
-sudo useradd --system --home /opt/xiooy --shell /usr/sbin/nologin xiooy
-sudo mkdir -p /opt/xiooy /var/lib/xiooy/downloads /etc/xiooy
-sudo chown -R xiooy:xiooy /opt/xiooy /var/lib/xiooy
-sudo python3 -m venv /opt/xiooy
-sudo /opt/xiooy/bin/pip install --upgrade pip
+python -m pip install -r requirements.txt
+python app.py
 ```
-
-Copy `backend/app.py` and `backend/requirements.txt` to `/opt/xiooy/`, then:
+http://127.0.0.1:5000 open garnus. Render ma Docker automatically dependencies install garchha.
 
 ```bash
-sudo cp backend/app.py backend/requirements.txt /opt/xiooy/
-sudo chown -R xiooy:xiooy /opt/xiooy
-sudo -u xiooy /opt/xiooy/bin/pip install -r /opt/xiooy/requirements.txt
-sudo install -m 0644 backend/systemd/xiooy.service /etc/systemd/system/xiooy.service
+python -m unittest discover -s tests -v
 ```
 
-Create a long random HMAC secret once, and use exactly the same value in the VM environment and Worker secret:
+Local tests mocked media data use garchhan; actual YouTube network download, Docker image build or live Render deployment verify gareko chaina. Browser visual QA pani browser binary unavailable bhayeko le complete bhayena. Real authorized link testing Render live bhaye pachi garnus. If yt-dlp becomes outdated, update requirements.txt to a tested newer release and redeploy. Do not add cookies or proxies to try bypassing restrictions.
 
-```bash
-openssl rand -hex 32
-sudo sh -c 'printf "ORACLE_HMAC=%s\n" "PASTE_THE_GENERATED_SECRET" > /etc/xiooy/env'
-sudo chmod 600 /etc/xiooy/env
-sudo systemctl daemon-reload
-sudo systemctl enable --now xiooy.service
-sudo systemctl status xiooy.service
-```
-
-Install cloudflared using Cloudflare's official Linux package instructions for Ubuntu/ARM64. Authenticate the tunnel:
-
-```bash
-cloudflared tunnel login
-cloudflared tunnel create xiooy-mp3
-cloudflared tunnel route dns xiooy-mp3 mp3.xiooy.com
-```
-
-Copy the generated tunnel UUID and credentials path into `backend/cloudflared/config.yml`, then install it:
-
-```bash
-sudo mkdir -p /etc/cloudflared
-sudo cp backend/cloudflared/config.yml /etc/cloudflared/config.yml
-sudo cloudflared service install
-sudo systemctl enable --now cloudflared
-```
-
-The tunnel must route only to `http://127.0.0.1:8080`. Configure the firewall:
-
-```bash
-sudo ufw default deny incoming
-sudo ufw allow 22/tcp
-sudo ufw enable
-```
-
-Do not open port 8080 in the VM firewall or Oracle security list. The systemd unit runs Gunicorn on loopback only.
-
-Install cleanup cron:
-
-```bash
-sudo install -m 0755 backend/cron/cleanup.sh /usr/local/sbin/xiooy-cleanup
-echo '*/30 * * * * root /usr/local/sbin/xiooy-cleanup' | sudo tee /etc/cron.d/xiooy-cleanup
-```
-
-The VM keeps active job state in process memory; a VM/service restart interrupts in-flight work. Temporary file cleanup runs every 30 minutes. Worker D1 records are authoritative for public job lookup, but this initial implementation does not recover interrupted VM jobs automatically.
-
-## 2. Cloudflare Worker, D1 and KV
-
-From the repository root:
-
-```bash
-npm install
-npx wrangler login
-npx wrangler d1 create xiooy-db
-```
-
-Paste the returned `database_id` into `wrangler.toml`, replacing `REPLACE_WITH_D1_DATABASE_ID`.
-
-```bash
-npx wrangler d1 execute xiooy-db --file=./worker/schema.sql --remote
-npx wrangler kv namespace create JOBS
-```
-
-Paste the returned KV namespace `id` into `wrangler.toml`, replacing `REPLACE_WITH_KV_NAMESPACE_ID`.
-
-Set secrets. Use the exact HMAC secret installed on the VM:
-
-```bash
-npx wrangler secret put TURNSTILE_SECRET
-npx wrangler secret put IP_SALT
-npx wrangler secret put ORACLE_HMAC
-```
-
-Deploy the API:
-
-```bash
-npm run deploy:api
-```
-
-## 3. Frontend and Turnstile
-
-Create a Turnstile widget in Cloudflare for `xiooy.com` and `www.xiooy.com`. Add its site key to `.env.production`:
-
-```bash
-printf 'VITE_TURNSTILE_KEY=PASTE_TURNSTILE_SITE_KEY\n' > .env.production
-```
-
-The frontend mounts Cloudflare Turnstile explicitly using `VITE_TURNSTILE_KEY`. The server rejects every POST without a verified token. If the site key is absent, the UI displays a configuration warning and POST requests remain unavailable.
-
-Build and deploy Pages:
-
-```bash
-npm run build
-npx wrangler pages project create xiooy
-npx wrangler pages deploy dist --project-name=xiooy
-```
-
-In Cloudflare DNS, add `xiooy.com` and `www` and attach the Pages custom domain. Bind the Worker to `xiooy.com/api/*` (and `www.xiooy.com/api/*` if serving www) using Worker routes. Ensure Pages does not shadow the API route. Configure `mp3.xiooy.com` to the cloudflared tunnel.
-
-## 4. Local development
-
-```bash
-npm install
-npm run dev
-```
-
-For local Worker development, configure local D1/KV bindings and secrets using Wrangler. The VM API is intentionally not exposed publicly except through the authenticated tunnel hostname.
-
-## API
-
-- `POST /api/resolve`: YouTube URL validation, oEmbed metadata, playlist flat preview.
-- `GET /api/thumbnail?id=VIDEO_ID`: cached YouTube thumbnail proxy with maxres/hq fallback.
-- `POST /api/download`: single MP3 192kbps, MP4 H.264/AAC preference, or thumbnail.
-- `POST /api/jobs`: enqueue playlist conversion (1–100 items).
-- `GET /api/jobs/:id`: status.
-- `GET /api/jobs/:id/stream`: SSE progress.
-- `GET /api/jobs/:id/zip`: ZIP download.
-
-All POST endpoints require Turnstile and are rate-limited at 20 requests/minute per salted IP hash. Bulk jobs are limited to five per hour per salted IP hash.
-
-## Before production launch
-
-This repository is a deployable starting implementation, not evidence of a live deployment or an independently audited production service. Verify the Oracle tunnel and secrets, test D1/KV bindings, test restricted and ordinary videos, verify ZIP downloads and SSE behavior, and run Lighthouse on the deployed domain. The Worker SSE route currently emits D1 snapshots; the browser also has a polling fallback. Do not advertise a Lighthouse score until measured.
-
-The Worker/VM interface and runtime quotas should be load-tested. yt-dlp and YouTube behavior can change; keep yt-dlp updated and review YouTube terms and applicable copyright law.
+**Support/troubleshooting:** Render Logs hernus. Cloudflare domain certificate verify nabhaye DNS only ra actual CNAME target confirm garnus. MP3/MP4 error bhaye official permitted download method use garnus.

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero enter">
+  <h1>{% if mode == 'video' %}Save the media you need.<span> YouTube to MP4, MP3 & JPG.</span>{% elif mode == 'mp3' %}YouTube to MP3.<span> Simple audio conversion.</span>{% elif mode == 'thumbnail' %}YouTube thumbnail downloader.<span> Find the image size you need.</span>{% else %}Playlist to MP3 ZIP.<span> Your audio, together.</span>{% endif %}</h1>
+  <p>{{ description }}</p>
+</section>
+<section class="tool-shell enter" aria-label="Download tool">
+  <nav class="tool-tabs" aria-label="Download types">
+    {% for path, item, mark, label in [('/', 'video','▶','Video MP4'),('/mp3','mp3','♫','Audio MP3'),('/thumbnail','thumbnail','▧','Thumbnail'),('/playlist','playlist','≡','Playlist ZIP')] %}
+      <a href="{{ path }}" class="{{ 'selected' if mode == item }}" {% if mode == item %}aria-current="page"{% endif %}><span class="tab-icon" aria-hidden="true">{{ mark }}</span>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <form id="download-form" class="tool-form" data-mode="{{ mode }}">
+    <label for="url">YouTube {{ 'playlist' if mode == 'playlist' else 'video' }} URL</label>
+    <div class="input-row"><input type="url" name="url" id="url" placeholder="{{ 'https://www.youtube.com/playlist?list=…' if mode == 'playlist' else 'https://www.youtube.com/watch?v=…' }}" required autocomplete="off" maxlength="1000"><button class="secondary" type="button" id="paste">Paste</button></div>
+    <label for="quality">{{ 'Image size' if mode == 'thumbnail' else 'Quality' }}</label>
+    <div class="select-wrap"><select id="quality" name="quality">
+      {% if mode == 'video' %}<option value="720">Up to 720p · MP4</option><option value="480">Up to 480p · MP4</option><option value="360">Up to 360p · MP4</option>
+      {% elif mode == 'thumbnail' %}<option value="maxresdefault">Maximum resolution (if available)</option><option value="sddefault">Standard definition</option><option value="hqdefault">High quality</option><option value="mqdefault">Medium quality</option>
+      {% else %}<option value="192">192 kbps · MP3</option><option value="128">128 kbps · MP3</option><option value="320">320 kbps · MP3</option>{% endif %}
+    </select></div>
+    <label class="check"><input id="authorized" type="checkbox" required><span>I own this media or have permission to download it, and my use is allowed by the platform.</span></label>
+    <button class="primary" id="submit" type="submit">{{ 'Download thumbnail' if mode == 'thumbnail' else 'Prepare download' }} <span aria-hidden="true">↓</span></button>
+    <div class="status" id="status" aria-live="polite" hidden>
+      <div class="progress-line" id="progress-line" hidden><progress id="progress" max="100" value="0"></progress><span id="percent">0%</span></div>
+      <p id="message"></p><a id="file" class="primary download-link" hidden>Save file ↓</a>
+    </div>
+    {% if mode == 'thumbnail' %}<div id="preview" hidden class="preview"><img id="thumbnail-image" alt="Selected YouTube thumbnail" decoding="async"><p id="preview-note"></p></div>{% endif %}
+  </form>
+  <div class="tool-note">{% if mode == 'thumbnail' %}Thumbnail availability depends on the original video. Choose another size if needed.{% elif mode == 'playlist' %}Free server limit: first 5 playlist entries, up to 10 minutes per track and 80 MiB total.{% else %}Free server limit: up to 20 minutes and 80 MiB per file. One media job at a time.{% endif %}</div>
+</section>
+<section class="steps">
+  <h2>How to use XIOOY</h2>
+  <div class="step-grid">
+    <div><span class="step-mark">01</span><h3>Copy the link</h3><p>Open a video or playlist you are allowed to save, then copy its YouTube URL.</p></div>
+    <div><span class="step-mark">02</span><h3>Choose a format</h3><p>Pick the file type and quality that fit your device and intended use.</p></div>
+    <div><span class="step-mark">03</span><h3>Save your file</h3><p>Confirm permission, prepare the download, and save it when ready.</p></div>
+  </div>
+</section>
+<section class="faq">
+  <h2>Common questions</h2>
+  <details><summary>Can I download any YouTube video?</summary><p>No. Only use the tool when you have permission and the platform allows the download. Private, restricted, live and unavailable content may not work.</p></details>
+  <details><summary>Why is the server sometimes slow or unavailable?</summary><p>Free hosting can sleep when idle, has limited resources, and YouTube may reject cloud-based requests. Try later or use an official download option.</p></details>
+  <details><summary>How long are my files available?</summary><p>Prepared media is temporary and may expire after about 20 minutes or sooner if the free server restarts or reaches its storage limit.</p></details>
+  <details><summary>Does 320 kbps improve the original recording?</summary><p>No. A higher encoding bitrate cannot recover detail lost in the original source. See our <a href="/blog/mp3-128-192-320-kbps">MP3 bitrate guide</a>.</p></details>
+</section>
+<div class="editorial-link"><div><h2>Make the most of your media</h2><p>Explore guides to file formats, sizes, quality and responsible offline use.</p></div><a class="secondary" href="/blog">Read the blog ↗</a></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='tool.js') }}" defer></script>{% endblock %}

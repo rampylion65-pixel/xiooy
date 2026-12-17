@@ -1,8 +1,6 @@
-node_modules
-dist
-.wrangler
-.env*
-!.env.example
-
 __pycache__/
 *.pyc
+.venv/
+.env
+downloads/
+.pytest_cache/

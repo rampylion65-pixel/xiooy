@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="article enter">
+  <a href="/blog" class="back-link">← All media guides</a>
+  <header><div class="post-meta">{{ article.category }} <span>·</span> {{ article.minutes }} min read</div><h1>{{ article.title }}</h1><p class="article-lede">{{ article.description }}</p></header>
+  {% for section in article.sections %}<section><h2>{{ section.heading }}</h2>{% for paragraph in section.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}</section>{% endfor %}
+  <div class="article-cta"><div><h2>Try the XIOOY tools</h2><p>Use media that you have permission to save.</p></div><a href="{{ article.tool }}" class="primary">Open tool →</a></div>
+</article>
+{% if related %}<section class="related"><h2>Related guides</h2><div class="post-grid">{% for a in related %}<article class="post-card"><div class="post-meta">{{ a.category }}</div><h3><a href="/blog/{{ a.slug }}">{{ a.title }}</a></h3><p>{{ a.description }}</p><a class="text-link" href="/blog/{{ a.slug }}">Read guide ↗</a></article>{% endfor %}</div></section>{% endif %}
+{% endblock %}

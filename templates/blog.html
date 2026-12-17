@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-heading enter"><h1>Media guides</h1><p>Learn about formats, audio quality, thumbnails and responsible offline media use.</p></section>
+<div class="category-filters" aria-label="Filter articles"><button class="filter active" data-category="All">All</button>{% for category in ['Video','Audio','Thumbnails','Playlists','Responsible use'] %}<button class="filter" data-category="{{ category }}">{{ category }}</button>{% endfor %}</div>
+<div class="post-grid" id="post-grid">
+{% for a in articles %}
+<article class="post-card enter" data-category="{{ a.category }}">
+  <div class="post-meta">{{ a.category }} <span>·</span> {{ a.minutes }} min read</div>
+  <h2><a href="/blog/{{ a.slug }}">{{ a.title }}</a></h2>
+  <p>{{ a.description }}</p>
+  <a href="/blog/{{ a.slug }}" class="text-link">Read guide <span>↗</span></a>
+</article>
+{% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='blog.js') }}" defer></script>{% endblock %}

@@ -1,0 +1,674 @@
+[
+  {
+    "slug": "youtube-to-mp4-guide",
+    "title": "YouTube to MP4: A guide to choosing the right video file",
+    "category": "Video",
+    "description": "Understand MP4 containers, resolution choices and how to save authorized video for offline viewing.",
+    "tool": "/",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "What MP4 actually means",
+        "paragraphs": [
+          "MP4 is a container, not a promise of image quality. It can hold a video stream, an audio stream and useful metadata. An MP4 containing H.264 video and AAC audio is a common choice for sharing files between phones, computers and television apps. A file with the same extension can contain a different codec, so the device must still support the streams inside."
+        ]
+      },
+      {
+        "heading": "Choose a resolution for the screen",
+        "paragraphs": [
+          "Start with 720p for a personal archive if the source offers it, then try 480p when storage matters. A small phone screen may look fine at 360p for simple talking-head clips, while fine text in a tutorial can become hard to read. Higher resolution does little for a source that was already blurry."
+        ]
+      },
+      {
+        "heading": "Prepare and check your file",
+        "paragraphs": [
+          "On XIOOY, paste a supported video link you are authorized to save, select an MP4 quality and confirm permission. The selected resolution is a ceiling, not a guarantee: a smaller compatible stream may be returned. After saving the file, play a section near the beginning and end, check that sound is present, and keep the original source if necessary."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "360p-480p-720p-video-quality",
+    "title": "360p vs 480p vs 720p: Which video quality should you choose?",
+    "category": "Video",
+    "description": "Compare the practical tradeoffs between common video resolutions, device screens and storage.",
+    "tool": "/",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "Resolution is only one variable",
+        "paragraphs": [
+          "The number in 720p refers to the approximate number of vertical pixels in a progressive video frame. Common 16:9 dimensions are 640 × 360, 854 × 480 and 1280 × 720. Aspect ratio can change the horizontal dimension, especially in vertical or cropped video. The number does not tell you how well the stream was compressed."
+        ]
+      },
+      {
+        "heading": "Match the content to the setting",
+        "paragraphs": [
+          "A lecture with slides often deserves 720p because text and diagrams need clarity. A quick spoken message may be equally useful at 360p. For a long trip with limited phone storage, 480p can be a practical middle ground. Watch a representative section instead of deciding on resolution alone."
+        ]
+      },
+      {
+        "heading": "Think about download size",
+        "paragraphs": [
+          "If the higher-quality file is too large, lower the resolution or use an official smaller offline option. XIOOY limits final files to 80 MiB and supports up to 720p on the free server. The tool may select a lower compatible format when the preferred resolution is not offered. It never creates genuine extra detail by merely increasing pixel dimensions."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "mp4-video-codecs-explained",
+    "title": "MP4 video codecs explained: Containers, H.264 and AAC",
+    "category": "Video",
+    "description": "Learn why the file extension is not enough to predict compatibility and what common MP4 streams mean.",
+    "tool": "/",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "Container versus codec",
+        "paragraphs": [
+          "A container is a wrapper that combines streams; a codec describes how a stream is compressed and decoded. MP4 is a container, while H.264 is a video codec and AAC is an audio codec. Two MP4 files may behave differently in the same player when their internal streams differ."
+        ]
+      },
+      {
+        "heading": "Why compatibility matters",
+        "paragraphs": [
+          "H.264 and AAC are widely supported on modern phones and desktop media players. Newer codecs may reduce file size at comparable visual quality but may require newer hardware or software. A device could recognize the filename yet display only sound, or fail to open the file entirely. Checking the codec information in a media player helps identify the cause."
+        ]
+      },
+      {
+        "heading": "Avoid unnecessary recompression",
+        "paragraphs": [
+          "When compatible streams are available, combining audio and video into MP4 without re-encoding preserves their existing encoded quality. Re-encoding generally costs processing time and can introduce additional loss. XIOOY prefers compatible MP4 streams rather than spending free-server resources transcoding every file. For editing, keep the best authorized original you can access and create smaller delivery copies as needed."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "youtube-video-file-size-guide",
+    "title": "How to estimate video file size before downloading",
+    "category": "Video",
+    "description": "Use duration and bitrate to estimate storage needs and choose a realistic download quality.",
+    "tool": "/",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "A quick size estimate",
+        "paragraphs": [
+          "Multiply the combined audio and video bitrate in bits per second by duration in seconds, then divide by eight to estimate bytes. A ten-minute clip averaging 1.5 megabits per second would be about 112.5 decimal megabytes before container overhead. This is an estimate because many streams change their bitrate throughout playback."
+        ]
+      },
+      {
+        "heading": "Why equal resolutions differ",
+        "paragraphs": [
+          "A still presentation requires less information to reproduce than rapidly moving water, crowds or sports. Different encoders also make different decisions. Therefore, two ten-minute videos at 720p can require very different amounts of storage. Resolution alone is not a reliable size estimate."
+        ]
+      },
+      {
+        "heading": "Plan for temporary files",
+        "paragraphs": [
+          "A downloader may need separate video and audio files before it merges them, so temporary storage can exceed the final MP4 size. XIOOY limits working storage and final output to protect its free hosting. If a file exceeds those limits, choose a lower available quality or use an official download method for the original."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "youtube-shorts-file-format",
+    "title": "Saving authorized YouTube Shorts: Aspect ratio and quality",
+    "category": "Video",
+    "description": "Understand vertical video dimensions and preserve the framing of Shorts when saving an authorized copy.",
+    "tool": "/",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "Vertical video is a shape, not a codec",
+        "paragraphs": [
+          "Many Shorts use a tall 9:16 frame instead of the wide 16:9 proportions used by traditional desktop video. Both shapes can be stored in the same MP4 container. When comparing quality labels, remember that the width and height differ between formats. A vertical file should not be stretched to fill a landscape screen."
+        ]
+      },
+      {
+        "heading": "Keep the framing intact",
+        "paragraphs": [
+          "Open the saved clip in a player that respects the original aspect ratio. Black bars on a differently shaped screen are often correct; they prevent cropping or distortion. If you intend to edit the clip, set the editing project to the source proportions before making changes. This is particularly important for text near the top or bottom edge."
+        ]
+      },
+      {
+        "heading": "Use the original whenever possible",
+        "paragraphs": [
+          "For your own uploads, an original exported file is usually the better editing source than a copy fetched from a platform's processed streams. XIOOY accepts supported Shorts URLs for content you are allowed to download, but available quality and file size depend on the actual stream. The service does not add back pixels lost during prior compression."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "mp3-128-192-320-kbps",
+    "title": "128 vs 192 vs 320 kbps MP3: What bitrate really changes",
+    "category": "Audio",
+    "description": "Compare MP3 encoding settings, expected file sizes and the difference between bitrate and source quality.",
+    "tool": "/mp3",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "What bitrate represents",
+        "paragraphs": [
+          "MP3 bitrate describes how many bits are used per second of encoded sound. A higher bitrate generally gives the encoder more room to represent audio details, but the outcome depends on the original recording and the encoder. It is not a direct measure of a song's artistic or recording quality."
+        ]
+      },
+      {
+        "heading": "Approximate size comparison",
+        "paragraphs": [
+          "For a five-minute constant-bitrate recording, 128 kbps produces roughly 4.8 MB of audio data, 192 kbps about 7.2 MB and 320 kbps about 12 MB, excluding small metadata overhead. These are decimal megabytes. A variable-bitrate recording can differ. For voice, the smaller setting may be sufficient; for music, compare the actual listening experience."
+        ]
+      },
+      {
+        "heading": "Do not mistake encoding for restoration",
+        "paragraphs": [
+          "Converting a previously compressed source to 320 kbps does not recover detail removed during earlier encoding. If you own a lossless original, preserve it and make MP3 copies for portability. XIOOY offers 128, 192 and 320 kbps encoding settings for authorized content, but cannot guarantee that the incoming stream contains equivalent detail."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "mp3-vs-m4a-audio-formats",
+    "title": "MP3 vs M4A: Choosing an audio format for everyday listening",
+    "category": "Audio",
+    "description": "Learn the practical differences between the MP3 audio codec and the M4A audio container.",
+    "tool": "/mp3",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "Understand the labels",
+        "paragraphs": [
+          "MP3 is a widely recognized lossy audio coding format. M4A is a filename extension commonly associated with audio in an MP4 container, often using AAC and sometimes Apple Lossless. Comparing the extensions alone is therefore incomplete: the actual codec and encoding settings matter."
+        ]
+      },
+      {
+        "heading": "Compatibility and efficiency",
+        "paragraphs": [
+          "MP3 is a useful delivery format when the receiving device or application is older or unfamiliar. Modern devices often also support AAC, which can be efficient at a given bitrate. For a music library, check what your existing players recognize before converting thousands of files. A conversion you do not need can waste disk space and introduce another lossy encoding step."
+        ]
+      },
+      {
+        "heading": "Choose for a specific purpose",
+        "paragraphs": [
+          "If your authorized source is already a suitable M4A file, you may prefer to keep it unchanged. When you need an MP3 for a device that does not accept the original format, select a reasonable encoding bitrate and listen to the result. XIOOY's audio tool produces MP3; it is not a universal converter for every source format."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "audio-only-storage-guide",
+    "title": "When audio-only files make more sense than video",
+    "category": "Audio",
+    "description": "Save storage by choosing audio-only playback when the visual portion is not essential.",
+    "tool": "/mp3",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "Separate listening from watching",
+        "paragraphs": [
+          "Some content is useful without a screen: talks, interviews, lessons built around narration and recordings you made yourself. Video also carries information such as slides, captions, gestures and demonstrations, so check whether those are important before choosing audio-only. A cooking demonstration with no explanation may lose most of its value without the visuals."
+        ]
+      },
+      {
+        "heading": "Estimate the benefit",
+        "paragraphs": [
+          "At a constant 192 kbps, ten minutes of MP3 audio contains roughly 14.4 MB of audio data. A video with the same duration can easily be much larger because it includes compressed pictures as well as audio. Actual file size depends on bitrate and content. Audio-only can also be more convenient while traveling."
+        ]
+      },
+      {
+        "heading": "Keep useful context",
+        "paragraphs": [
+          "Name authorized audio files with a short topic and date when relevant. Save accompanying notes separately if the original video included a list, diagram or reference. If the audio is someone else's content, confirm the license and permitted use first. XIOOY can create an MP3 copy where authorized and technically supported, but does not reproduce captions or visual information."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "why-audio-sounds-different-after-conversion",
+    "title": "Why audio may sound different after MP3 conversion",
+    "category": "Audio",
+    "description": "Identify common causes of quality differences without confusing bitrate settings with true source fidelity.",
+    "tool": "/mp3",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "Lossy coding changes a signal",
+        "paragraphs": [
+          "MP3 encoding represents sound using a constrained number of bits. It attempts to reduce information that is less likely to be audible, but demanding passages such as sharp percussion, overlapping instruments or stereo ambience may reveal differences. Once information is discarded, another conversion cannot reliably reconstruct it."
+        ]
+      },
+      {
+        "heading": "Check the playback path",
+        "paragraphs": [
+          "Different players may enable equalization, volume normalization or audio effects. Headphones and speakers also have different frequency responses. Before deciding that a conversion damaged a file, compare it with the authorized original at a matched listening level using the same device and player. Sudden clipping or missing audio can indicate a separate issue."
+        ]
+      },
+      {
+        "heading": "Preserve your master",
+        "paragraphs": [
+          "For recordings you create, store the original or a lossless master separately from MP3 copies. Use the MP3 as a convenience file, not the only archive. If an available platform stream already has low quality, requesting a larger MP3 encoding can increase its size without fixing the underlying limitations. XIOOY lets you choose an encoding setting, not remake the recording."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "organize-offline-mp3-library",
+    "title": "How to organize an offline MP3 library",
+    "category": "Audio",
+    "description": "Create a clear naming and folder system for audio files you have permission to keep.",
+    "tool": "/mp3",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "Choose a consistent naming rule",
+        "paragraphs": [
+          "A useful filename often starts with a recognisable topic, episode number or date. For example, 2026-12-17 field-recording may be easier to find later than a vague file such as audio-final-2. Avoid characters your operating system treats specially, and keep names short enough to sync across devices."
+        ]
+      },
+      {
+        "heading": "Use metadata thoughtfully",
+        "paragraphs": [
+          "MP3 tags can store a title, creator, album and track number independently of the filename. A media player may use these tags for its library view, while a file manager uses the name. If you edit tags in a trusted local app, keep accurate creator credits and avoid presenting someone else's work as your own."
+        ]
+      },
+      {
+        "heading": "Back up what matters",
+        "paragraphs": [
+          "Arrange folders by project or series rather than relying on one enormous downloads directory. Keep a second copy of important authorized recordings on a separate device. XIOOY's temporary download links expire, so saving and organizing the file promptly is important. Before moving a folder, confirm that the new copy plays and contains everything you intended to retain."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "youtube-thumbnail-sizes-explained",
+    "title": "YouTube thumbnail sizes: Maximum, standard and high quality",
+    "category": "Thumbnails",
+    "description": "Understand common YouTube thumbnail variants and choose an available image for your own project.",
+    "tool": "/thumbnail",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "Know the common variants",
+        "paragraphs": [
+          "YouTube's image infrastructure often provides different JPG versions of the same video thumbnail. A maximum-resolution variant is frequently 1280 × 720, while smaller versions can include 480 × 360 or 320 × 180. These values are common examples rather than promises for every upload. Some variants may be missing or use a different crop or border."
+        ]
+      },
+      {
+        "heading": "Look at the actual image",
+        "paragraphs": [
+          "The largest requested variant is not automatically the sharpest or best-framed image. An old or low-resolution source may remain soft when stored at a larger size. Compare the available images visually and inspect their pixel dimensions. Select the smallest version that meets your output needs when file size matters."
+        ]
+      },
+      {
+        "heading": "Save only authorized images",
+        "paragraphs": [
+          "In XIOOY's thumbnail tool, paste the video link and choose an image variant. If the maximum option is unavailable, try high or medium quality. A public preview does not mean anyone can freely reuse the artwork. Use your own thumbnail or obtain permission before storing or publishing another creator's design."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "youtube-thumbnail-aspect-ratio-guide",
+    "title": "Thumbnail aspect ratios: How to avoid stretched images",
+    "category": "Thumbnails",
+    "description": "Learn how image proportions, cropping and resizing affect the appearance of a video thumbnail.",
+    "tool": "/thumbnail",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "Start with proportions",
+        "paragraphs": [
+          "The aspect ratio is the width divided by the height. A 1280 × 720 picture uses 16:9 proportions, whereas a 480 × 360 picture uses 4:3. Stretching the second image directly into a 16:9 box can make faces look wider and circles look oval. A browser may also use letterboxing if the image does not match a display frame."
+        ]
+      },
+      {
+        "heading": "Crop with intention",
+        "paragraphs": [
+          "If you are editing a thumbnail you own, preserve important details by cropping around the subject rather than stretching the image. Leave some space around text because different layouts may trim the outer edges. Verify the result at the actual size where it will appear; tiny interface previews reveal readability issues more clearly than a large editor canvas."
+        ]
+      },
+      {
+        "heading": "Preview before saving",
+        "paragraphs": [
+          "XIOOY displays available thumbnail sizes and can show their measured dimensions in the preview. Pick the version with the framing you need. If you have the source artwork, export directly from it instead of repeatedly resizing a compressed JPG. The thumbnail downloader is for media you own or have permission to save."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "jpg-thumbnail-file-quality",
+    "title": "JPG thumbnail quality: Compression, resolution and readability",
+    "category": "Thumbnails",
+    "description": "Learn how JPEG compression and image dimensions influence thumbnail quality on small screens.",
+    "tool": "/thumbnail",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "Why thumbnails use JPEG",
+        "paragraphs": [
+          "JPEG is a common lossy image format that efficiently stores photographs and other colourful scenes. It can produce small files, but heavy compression may create visible blocks, ringing near sharp edges or color smearing. Logos and text are often particularly sensitive to these artifacts."
+        ]
+      },
+      {
+        "heading": "Dimensions do not tell the whole story",
+        "paragraphs": [
+          "A 1280-pixel-wide image can still look soft if it was created from a smaller source or passed through many compression cycles. Conversely, a smaller clean image can look excellent in a narrow preview card. Zoom to actual pixel size and inspect fine text or edge detail before using the image in a project."
+        ]
+      },
+      {
+        "heading": "Keep the best source you control",
+        "paragraphs": [
+          "When you create a thumbnail, save the editable design with its layers and export a distribution copy only when needed. Avoid repeatedly opening and resaving the same compressed image. XIOOY saves the available image from the thumbnail host rather than claiming to enhance it. Check that you have the rights for the intended use."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "thumbnail-text-readability",
+    "title": "Design readable video thumbnails for mobile screens",
+    "category": "Thumbnails",
+    "description": "Practical design checks for large type, contrast, composition and legibility at small preview sizes.",
+    "tool": "/thumbnail",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "Design for small previews",
+        "paragraphs": [
+          "A thumbnail is often seen beside many other items, so the important subject should remain recognizable when the image is small. Use a short phrase if text genuinely adds information, not a full sentence that must be read at miniature size. If the caption already explains the video, a clear visual can work without additional text."
+        ]
+      },
+      {
+        "heading": "Contrast and hierarchy",
+        "paragraphs": [
+          "Choose a text color that stands apart from the region behind it. A simple solid or softly darkened background is often more readable than multiple outlines and shadows. Make the main subject larger than supporting elements and avoid placing details close to the edge, where they can be clipped or covered."
+        ]
+      },
+      {
+        "heading": "Review the actual result",
+        "paragraphs": [
+          "Shrink your own thumbnail to about the width of a small phone feed card. Ask whether the primary subject is recognizable immediately and whether any small type can be removed. Save the editable original separately. XIOOY can help you retrieve an authorized thumbnail for comparison, but effective design starts with your original image and message."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "save-own-youtube-thumbnail",
+    "title": "How to keep copies of thumbnails for your own YouTube channel",
+    "category": "Thumbnails",
+    "description": "Develop a simple backup routine for the artwork and published versions of thumbnails you create.",
+    "tool": "/thumbnail",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "Separate source and published copies",
+        "paragraphs": [
+          "Store the full editable design, exported upload image and any approved revisions in the same project folder. Give each version a meaningful name instead of overwriting one final file. Keeping the source lets you change text, positioning and colours later without trying to reconstruct them from a compressed image."
+        ]
+      },
+      {
+        "heading": "Check the published version",
+        "paragraphs": [
+          "After publishing your own video, compare how the thumbnail appears in the feed with the original export. The displayed copy may have been resized or compressed. XIOOY can retrieve available thumbnail variants from authorized public links; this can be useful for inspecting a published version, not as a substitute for your editable artwork."
+        ]
+      },
+      {
+        "heading": "Track rights and assets",
+        "paragraphs": [
+          "If a design contains licensed fonts, stock images or a collaborator's artwork, record the relevant permission information with the project. Public visibility is different from permission to reuse an image. Retain a separate backup of your original files, and review licenses before transferring thumbnails between channels or using them in promotional material."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "youtube-playlist-mp3-zip-guide",
+    "title": "YouTube playlist to MP3 ZIP: A practical guide",
+    "category": "Playlists",
+    "description": "Understand what a playlist archive contains and why shorter authorized playlists are easier to manage.",
+    "tool": "/playlist",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "What an archive does",
+        "paragraphs": [
+          "A ZIP file stores multiple files together so they can be transferred or saved as one item. A playlist-to-MP3 workflow creates separate MP3 tracks and then places them in the archive. It does not combine all the audio into one recording. MP3 files are already compressed, so an archive often saves little additional space."
+        ]
+      },
+      {
+        "heading": "Use manageable batches",
+        "paragraphs": [
+          "Long playlists can contain removed entries, restricted videos or recordings with very different durations. XIOOY's free tier processes up to the first five entries, with up to ten minutes per track and a final archive limit of 80 MiB. An unavailable entry may be omitted; inspect the finished archive rather than assuming that every playlist item was included."
+        ]
+      },
+      {
+        "heading": "Extract and verify",
+        "paragraphs": [
+          "After saving the ZIP, use your operating system's archive extraction feature and open a few tracks. Confirm the filenames and sequence match the material you wanted. For your own recordings, keep the original source files as well. Only process playlist content when you have authorization and the platform permits the download."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "playlist-zip-vs-single-audio-file",
+    "title": "Playlist ZIP or one audio file: Which is better?",
+    "category": "Playlists",
+    "description": "Compare a folder of separate MP3 tracks with a single continuous audio recording.",
+    "tool": "/playlist",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "Different jobs, different formats",
+        "paragraphs": [
+          "A ZIP of individual MP3s is convenient when each piece should remain independently playable, shareable or sortable. One continuous audio file is appropriate when the material is meant to be experienced without interruption, such as your own long-form recording. It can be less convenient to navigate without chapters or timestamps."
+        ]
+      },
+      {
+        "heading": "Think about editing and playback",
+        "paragraphs": [
+          "Separate tracks are easier to replace when one part changes. They also allow listeners to skip or repeat an individual item. A continuous recording avoids gaps introduced by some players, but joining lossy files can require additional processing. Keep originals and do editing in a suitable audio editor if you own the material."
+        ]
+      },
+      {
+        "heading": "How XIOOY works",
+        "paragraphs": [
+          "The playlist tool prepares separate MP3 files inside a ZIP rather than concatenating them. Numeric playlist prefixes help maintain the source order. After extraction, you can select exactly the tracks you need. The five-entry, ten-minute-per-track and 80 MiB archive limits protect the free server from tasks that exceed its capacity."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "extract-mp3-zip-on-phone-or-pc",
+    "title": "How to extract MP3 ZIP files on a phone or computer",
+    "category": "Playlists",
+    "description": "Open a downloaded ZIP, locate separate MP3 tracks and check that the archive is complete.",
+    "tool": "/playlist",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "Locate the archive first",
+        "paragraphs": [
+          "Save the download to a place you can find easily, such as Downloads or a named project folder. Confirm that the transfer finished before extracting it. An interrupted ZIP may have an incomplete directory, so the operating system might report an error even if its filename looks correct."
+        ]
+      },
+      {
+        "heading": "Use a trusted file manager",
+        "paragraphs": [
+          "Most current desktop operating systems include a way to extract ZIP archives. On mobile, a built-in files application or a trusted archive application can often do the same. Select the archive, choose Extract or Uncompress, and choose a destination with enough space. The ZIP and extracted files can temporarily occupy nearly twice the final storage."
+        ]
+      },
+      {
+        "heading": "Inspect and organize the files",
+        "paragraphs": [
+          "Open the destination folder and compare its MP3 files with the result message. Play one or two recordings and preserve the order using their numeric filename prefixes where present. Once the extracted files are verified and backed up as needed, you can remove the ZIP to reclaim storage. XIOOY's server copy is temporary and may expire."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "playlist-download-missing-tracks",
+    "title": "Why a playlist archive may contain fewer tracks than expected",
+    "category": "Playlists",
+    "description": "Understand why unavailable entries, processing limits and format compatibility affect the finished archive.",
+    "tool": "/playlist",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "A playlist is a list of references",
+        "paragraphs": [
+          "A playlist points to videos that can change independently. A creator may remove an upload, make it private or restrict where it can be viewed. The playlist title can remain visible even when some entries can no longer be opened. In that situation, an archive cannot be expected to contain every original reference."
+        ]
+      },
+      {
+        "heading": "Free-server limits are deliberate",
+        "paragraphs": [
+          "XIOOY processes at most the first five playlist entries and accepts up to ten minutes per track. Its final archive must remain below 80 MiB. Some entries can be skipped if they fail or exceed limits, and a failed conversion may produce no archive at all. A cloud server may also be denied access to a source."
+        ]
+      },
+      {
+        "heading": "Check the result rather than guessing",
+        "paragraphs": [
+          "The completed status reports the number of tracks saved. Extract the ZIP and compare its contents with the authorized items you intended to keep. Missing content does not justify bypassing restrictions. For content you created, retrieve the original recording or use the platform's official export options where available."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "responsible-youtube-downloading",
+    "title": "Responsible YouTube downloading: Permissions and practical choices",
+    "category": "Responsible use",
+    "description": "Know what to check before saving video, audio or thumbnails from a public video page.",
+    "tool": "/",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "Public does not mean unrestricted",
+        "paragraphs": [
+          "A video can be freely viewable while still being protected by copyright and platform rules. Paying attention to the content's license is important, but a license alone may not address every platform restriction. Before downloading, check that you are authorized and that the method of access is permitted."
+        ]
+      },
+      {
+        "heading": "Prefer original or official downloads",
+        "paragraphs": [
+          "If you created the video, keeping your original file is usually the best way to retain its quality. An official export or offline viewing feature may be appropriate depending on the content and account. When working with a collaborator, request an authorized copy rather than trying to retrieve a restricted stream."
+        ]
+      },
+      {
+        "heading": "Keep permission with the project",
+        "paragraphs": [
+          "Save relevant license terms or written permissions alongside your project files, particularly when planning to share, edit or republish the media. XIOOY requires users to confirm permission before initiating downloads and does not support private or access-controlled content. This general guidance is not a substitute for advice about a specific rights or legal situation."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "why-online-download-tools-fail",
+    "title": "Why online media downloads fail and what to check",
+    "category": "Responsible use",
+    "description": "Troubleshoot common download failures without bypassing access controls or handing over account credentials.",
+    "tool": "/",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "Start with the link",
+        "paragraphs": [
+          "Confirm that the address points to the intended video or playlist and uses the appropriate tool. A video link will not necessarily work as a playlist link. Copy the clean share address from the source and remove unrelated text. If the source page no longer works, a download service is unlikely to fix the underlying issue."
+        ]
+      },
+      {
+        "heading": "Understand server constraints",
+        "paragraphs": [
+          "Online converters require processing power, storage and network access. A free hosting environment can be asleep, busy or temporarily unavailable. Long videos may exceed a file-size or duration limit. In addition, platforms can deny incoming requests from hosted servers, even when a video plays in your regular browser."
+        ]
+      },
+      {
+        "heading": "Choose a safe next step",
+        "paragraphs": [
+          "Try a shorter, authorized public file or a smaller format if the failure was caused by a size limit. If the content is private or restricted, use the official permitted method. Never provide a third-party downloader with your account password or session cookies. XIOOY does not ask for those credentials and does not offer access-control bypasses."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "offline-media-privacy-checklist",
+    "title": "Offline media privacy checklist for online conversion tools",
+    "category": "Responsible use",
+    "description": "Make informed choices about submitted links, temporary server files and where your downloads are stored.",
+    "tool": "/",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "Consider what a link reveals",
+        "paragraphs": [
+          "A shared URL can identify the video, playlist or channel you are interested in. Some links may contain additional tracking parameters. Avoid sending confidential, private or account-specific links to services you do not control. Public converters should not need your account password simply to process a public authorized link."
+        ]
+      },
+      {
+        "heading": "Understand temporary processing",
+        "paragraphs": [
+          "Online conversion often requires a service to fetch and temporarily store media so it can produce a downloadable result. XIOOY keeps prepared media for a limited period and may remove it sooner if the host restarts or reaches its resource limit. Its hosting and network providers can also retain their own request logs."
+        ]
+      },
+      {
+        "heading": "Check the destination device",
+        "paragraphs": [
+          "When saving media, your browser may place it in a downloads folder visible to other users of the same computer. A shared device or synced folder can create additional copies. Use the correct destination and manage files you no longer need. For confidential recordings you control, an offline converter may be a more appropriate option than an online service."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "backup-own-video-audio-projects",
+    "title": "A simple backup routine for your own video and audio projects",
+    "category": "Responsible use",
+    "description": "Protect your original recordings, thumbnails and exports with a straightforward folder and backup workflow.",
+    "tool": "/",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "Keep editing sources separate",
+        "paragraphs": [
+          "Create a project folder with recording originals, editable files and exported versions. Include date and version information where helpful. Organizing your files this way makes it easier to revisit a project months later. An online upload is a distribution copy and may not preserve every detail of your original production."
+        ]
+      },
+      {
+        "heading": "Make independent copies",
+        "paragraphs": [
+          "Store important projects on more than one device or storage system. A synced folder is convenient, but accidental deletion can sometimes sync too. Periodically check that sample files open and that backups include the latest work. Keep a separate copy of license records and creator credits used in the project."
+        ]
+      },
+      {
+        "heading": "Treat online tools as temporary",
+        "paragraphs": [
+          "Use XIOOY only for content you are permitted to save and check the resulting file before relying on it. Prepared files on a free server are temporary, so they should never be your archive of record. If you have access to your original recordings or official exports, prefer them for long-term storage and future editing."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "free-hosting-media-converter-limits",
+    "title": "Why free online media converters have file limits",
+    "category": "Responsible use",
+    "description": "Learn how cloud compute, temporary storage and network usage influence the performance of free media tools.",
+    "tool": "/",
+    "minutes": 1,
+    "sections": [
+      {
+        "heading": "Downloads involve server work",
+        "paragraphs": [
+          "A media converter may need to fetch audio and video separately, combine or encode the streams, then send the result to a browser. Each operation consumes network capacity, storage and processing time. Multiple simultaneous conversions can be much more demanding than simply displaying a static website."
+        ]
+      },
+      {
+        "heading": "Why a server can appear asleep",
+        "paragraphs": [
+          "Free web hosting may pause an unused service to conserve resources. A new visit can trigger the service to start, but the first request may take longer. Temporary files can disappear during a restart. These behaviors make free hosting suitable for modest requests, not a guaranteed high-volume archive service."
+        ]
+      },
+      {
+        "heading": "Plan around realistic limits",
+        "paragraphs": [
+          "XIOOY allows one active media job at a time, limits processing duration and file size, and expires old results. If a job is too large, choose a lower quality or a shorter authorized source. When a platform denies a cloud-server request, use an official permitted download option instead. Respecting these boundaries helps keep a small free service usable for everyone."
+        ]
+      }
+    ]
+  }
+]

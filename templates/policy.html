@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="article enter"><header><h1>{{ title }}</h1></header>
+{% if page == 'privacy' %}
+<section><h2>Information used by the tool</h2><p>XIOOY processes the link you submit, selected output settings and your confirmation of permission. Media results and job status are stored temporarily on the hosting server, and a random job identifier is used to retrieve a result. The server uses IP-based rate limits to protect its resources.</p></section>
+<section><h2>Temporary storage and service logs</h2><p>Download results generally expire after 20 minutes and may be deleted sooner when the server is busy, reaches its temporary file limit or restarts. Hosting providers and network services may independently retain request logs. XIOOY does not require an account or ask for your YouTube password.</p></section>
+<section><h2>Third-party services</h2><p>The service contacts YouTube and its media infrastructure to process supported public links. Thumbnail previews load from YouTube's image host. Hosting and DNS providers may also process network information under their own privacy policies. This version includes no advertising or analytics scripts.</p></section>
+<section><h2>Your choices</h2><p>Do not enter confidential links or credentials. If you do not wish to submit a link to the service, use the platform's official options or files already on your device.</p></section>
+{% else %}
+<section><h2>Supported use</h2><p>XIOOY is intended only for media you own, have explicit permission to download, or are otherwise legally authorized to save, provided the platform permits the download. You are responsible for respecting rights, licenses and platform terms.</p></section>
+<section><h2>Service restrictions</h2><p>Do not use this service to bypass access controls, download private or restricted material, infringe copyright, or overload the server. We limit file size, duration, processing time and the number of concurrent jobs. Automated bulk downloads are not supported.</p></section>
+<section><h2>Availability</h2><p>The free hosting environment can sleep, restart or become unavailable. No file availability, conversion quality, access to a particular video, or uptime is guaranteed. Keep your own copies of important media.</p></section>
+<section><h2>Independence</h2><p>XIOOY is an independent project and is not endorsed by or affiliated with YouTube or Google. The names identify compatible services.</p></section>
+{% endif %}
+</article>
+{% endblock %}

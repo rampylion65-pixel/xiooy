@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: xiooy
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: SITE_URL
+        value: https://xiooy.com
+      - key: TRUST_PROXY
+        value: "1"
