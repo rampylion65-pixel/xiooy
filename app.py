@@ -3,18 +3,13 @@ import io
 import json
 import logging
 import os
-import queue
 import re
 import shutil
-import signal
-import subprocess
-import sys
 import tempfile
 import threading
 import time
 import uuid
 import zipfile
-from collections import deque
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
@@ -23,19 +18,21 @@ from urllib.error import URLError
 from flask import Flask, abort, jsonify, render_template, request, send_file, Response
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.utils import secure_filename
+from flowly import FlowlyPool, FlowlyError, convert_media
 
+logging.basicConfig(level=logging.INFO)
 ROOT = Path(__file__).resolve().parent
 SITE = os.getenv("SITE_URL", "https://xiooy.com").rstrip("/")
 APP_NAME = "XIOOY"
 JOBS_DIR = Path(tempfile.mkdtemp(prefix="xiooy-"))
 MAX_BYTES = 80 * 1024**2
-MAX_WORK_BYTES = 240 * 1024**2
 MAX_DURATION = 20 * 60
 PLAYLIST_LIMIT = 5
 PLAYLIST_DURATION = 10 * 60
 JOB_TIMEOUT = 420
 TTL = 20 * 60
 MAX_RESULTS = 4
+FLOWLY_POOL = FlowlyPool.from_environment()
 JOBS = {}
 LOCK = threading.RLock()
 THUMB_SLOTS = threading.BoundedSemaphore(3)
@@ -48,7 +45,7 @@ THUMBS = {"maxresdefault": "Max resolution", "sddefault": "Standard definition",
 ARTICLES = json.loads((ROOT / "articles.json").read_text(encoding="utf-8"))
 ARTICLES_BY_SLUG = {a["slug"]: a for a in ARTICLES}
 app = Flask(__name__)
-app.config.update(MAX_CONTENT_LENGTH=4096)
+app.config.update(MAX_CONTENT_LENGTH=8192)
 if os.getenv("TRUST_PROXY") == "1":
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)
 
@@ -99,149 +96,42 @@ def janitor():
         cleanup()
 threading.Thread(target=janitor, daemon=True).start()
 
-def command_for(url, mode, quality, work):
-    playlist = mode == "playlist"
-    command = [sys.executable, "-m", "yt_dlp", "--ignore-config", "--no-cache-dir",
-      "--js-runtimes", "node", "--no-colors", "--no-simulate",
-      "--socket-timeout", "25", "--retries", "2", "--fragment-retries", "2",
-      "--extractor-retries", "2", "--retry-sleep", "extractor:linear=1::1",
-      "--concurrent-fragments", "1", "--max-filesize", "80M", "--restrict-filenames",
-      "--no-overwrites", "--no-write-thumbnail", "--no-write-info-json",
-      "--no-write-subs", "--no-write-auto-subs", "--newline", "--progress",
-      "--progress-template", "download:XIOOY_PROGRESS:%(progress._percent_str)s",
-      "--print", "after_move:XIOOY_DONE:%(filepath)s",
-      "--paths", str(work), "--output", ("%(playlist_index)03d_" if playlist else "") + "%(title).80B_%(id)s.%(ext)s",
-      "--match-filter", f"!is_live & duration <= {PLAYLIST_DURATION if playlist else MAX_DURATION}"]
-    if playlist:
-        command += ["--yes-playlist", "--playlist-end", str(PLAYLIST_LIMIT), "--ignore-errors"]
-    else:
-        command += ["--no-playlist", "--abort-on-error"]
-    if mode == "video":
-        command += ["--format", f"bv[ext=mp4][vcodec^=avc1][height<={quality}]+ba[ext=m4a]/b[ext=mp4][height<={quality}]", "--merge-output-format", "mp4", "--remux-video", "mp4"]
-    else:
-        command += ["--format", "bestaudio/best", "--extract-audio", "--audio-format", "mp3", "--audio-quality", quality]
-    # Optional verbose diagnostics for the site operator, not exposed to visitors.
-    if os.getenv("YTDLP_DEBUG") == "1":
-        command.append("--verbose")
-    return command + ["--", url]
-
-def kill_process(proc):
-    if proc.poll() is None:
-        try:
-            if os.name == "posix":
-                os.killpg(proc.pid, signal.SIGKILL)
-            else:
-                proc.kill()
-        except ProcessLookupError:
-            pass
-    proc.wait()
-
-def work_size(work):
-    total = 0
-    for p in work.glob("*"):
-        try:
-            if p.is_file():
-                total += p.stat().st_size
-        except FileNotFoundError:
-            pass
-    return total
-
-def classify_download_failure(lines):
-    """Provide a useful but non-sensitive reason, without exposing raw logs."""
-    text = " ".join(lines).lower()
-    if any(x in text for x in ("sign in to confirm", "login_required", "private video", "members-only", "age-restricted", "not available in your country")):
-        return "YouTube requires access or restricts this video. Use an official permitted download option."
-    if any(x in text for x in ("403 forbidden", "http error 403", "http error 429", "too many requests")):
-        return "YouTube refused or throttled the cloud server request. Try again later or use an official permitted download option."
-    if "certificate verify failed" in text or "certificate_verify_failed" in text:
-        return "The server could not establish a trusted connection to YouTube. Check the hosting logs."
-    if any(x in text for x in ("timed out", "timeout", "unable to download api page", "connection refused", "temporary failure in name resolution", "network is unreachable", "failed to resolve")):
-        return "The server could not retrieve YouTube's player data (network or timeout). Try again later or use an official download option."
-    if "failed to extract any player response" in text:
-        return "YouTube player response could not be retrieved. The cloud server or extractor may be affected. Try a different authorized public video or an official download option."
-    if "requested format is not available" in text or "no video formats" in text:
-        return "YouTube did not offer a compatible stream. Try a different quality or an authorized public video."
-    if "ffmpeg" in text or "ffprobe" in text:
-        return "The server could not convert the media with FFmpeg. Check the server logs."
-    if "video unavailable" in text or "no longer available" in text:
-        return "This video is unavailable. Check the link and permissions."
-    return "YouTube did not provide a downloadable format. The item may be restricted, too long, unavailable, or blocked for this cloud server."
-
-def safe_log_line(line):
-    # Avoid publishing signed media URLs, credentials or other long request data.
-    return re.sub(r"https?://[^\s]+", "[URL removed]", line)[:600]
-
-def run_download(job_id, url, mode, quality, work):
-    args = command_for(url, mode, quality, work)
-    proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", bufsize=1, start_new_session=(os.name == "posix"))
-    lines = queue.Queue(maxsize=200)
-    def reader():
-        try:
-            for line in proc.stdout:
-                while True:
-                    try:
-                        lines.put(line.strip(), timeout=.5)
-                        break
-                    except queue.Full:
-                        if proc.poll() is not None:
-                            return
-        finally:
-            try:
-                lines.put(None, timeout=1)
-            except queue.Full:
-                pass
-    output_reader = threading.Thread(target=reader, daemon=True)
-    output_reader.start()
-    end = time.monotonic() + JOB_TIMEOUT
-    done = 0
-    diagnostics = deque(maxlen=20)
+def parse_batch(raw):
+    if not isinstance(raw, str) or len(raw) > 5000:
+        raise ValueError("Enter up to five individual YouTube video links, one per line.")
+    lines = [line.strip() for line in raw.splitlines() if line.strip()]
+    if not 1 <= len(lines) <= PLAYLIST_LIMIT:
+        raise ValueError("Enter one to five individual video links, one per line.")
     try:
-        while True:
-            if time.monotonic() > end:
-                raise RuntimeError("This job exceeded the free server time limit. Try a shorter video.")
-            if work_size(work) > MAX_WORK_BYTES:
-                raise RuntimeError("This job exceeded the free server storage limit. Try a lower quality or shorter video.")
-            try:
-                line = lines.get(timeout=.7)
-            except queue.Empty:
-                if proc.poll() is not None and not output_reader.is_alive():
-                    break
-                continue
-            if line is None:
-                break
-            if line.startswith("XIOOY_PROGRESS:"):
-                match = re.search(r"([\d.]+)%", line)
-                if match:
-                    pct = min(99, max(0, float(match.group(1))))
-                    text = f"Downloading item {min(done+1, PLAYLIST_LIMIT)} (current stream)" if mode == "playlist" else "Downloading media (current stream)"
-                    update(job_id, progress=pct, message=text, completed=done)
-            elif line.startswith("XIOOY_DONE:"):
-                done += 1
-                update(job_id, message="Finalizing media", progress=99, completed=done)
-            elif "ERROR" in line.upper() or "WARNING" in line.upper():
-                diagnostics.append(safe_log_line(line))
-                logging.warning("yt-dlp [%s]: %s", job_id[:8], diagnostics[-1])
-            elif os.getenv("YTDLP_DEBUG") == "1" and (line.startswith("[debug]") or line.startswith("[youtube]")):
-                logging.warning("yt-dlp debug [%s]: %s", job_id[:8], safe_log_line(line))
-        code = proc.wait(timeout=10)
-        if code and mode != "playlist":
-            logging.warning("yt-dlp failed (%s) [%s]: %s", code, job_id[:8], " | ".join(diagnostics))
-            raise RuntimeError(classify_download_failure(diagnostics))
-        if diagnostics and done == 0:
-            raise RuntimeError(classify_download_failure(diagnostics))
-        if diagnostics:
-            logging.warning("yt-dlp completed with warnings [%s]: %s", job_id[:8], " | ".join(diagnostics))
-    finally:
-        kill_process(proc)
-        if proc.stdout:
-            proc.stdout.close()
+        return list(dict.fromkeys(parse_url(line, "mp3")[0] for line in lines))
+    except ValueError:
+        raise ValueError("Paste individual video links, one per line. The provider does not support full playlist URLs.") from None
+
+def process_media(job_id, url, mode, quality, work):
+    deadline = time.monotonic() + JOB_TIMEOUT
+    if mode == "playlist":
+        for index, link in enumerate(url, 1):
+            def notify(message, progress):
+                update(job_id, message=f"Track {index}/{len(url)}: {message}", progress=((index-1)*100+progress)/len(url), completed=index-1)
+            used = sum(f.stat().st_size for f in work.glob("*.mp3"))
+            remaining = MAX_BYTES - used - 4096
+            if remaining <= 0:
+                raise FlowlyError("The batch exceeds the maximum ZIP size.")
+            convert_media(FLOWLY_POOL, link, "mp3", quality, work, max_bytes=remaining,
+                          max_duration=PLAYLIST_DURATION, deadline=deadline, notify=notify,
+                          name=f"{index:03d}_")
+    else:
+        def notify(message, progress):
+            update(job_id, message=message, progress=progress)
+        convert_media(FLOWLY_POOL, url, mode, quality, work, max_bytes=MAX_BYTES,
+                      max_duration=MAX_DURATION, deadline=deadline, notify=notify)
 
 def worker(job_id, url, mode, quality):
     work = JOBS_DIR / job_id
     try:
         work.mkdir()
         update(job_id, state="running", message="Checking media and available formats")
-        run_download(job_id, url, mode, quality, work)
+        process_media(job_id, url, mode, quality, work)
         files = sorted(work.glob("*.mp4" if mode == "video" else "*.mp3"))
         files = [f for f in files if f.is_file() and f.stat().st_size > 0]
         if not files:
@@ -257,7 +147,7 @@ def worker(job_id, url, mode, quality):
                 raise RuntimeError("Playlist ZIP exceeds 80 MiB.")
             for f in files:
                 f.unlink()
-            message = f"ZIP ready — {len(files)} track(s) saved from up to the first {PLAYLIST_LIMIT} entries. Unavailable or oversized entries may be skipped."
+            message = f"ZIP ready — {len(files)} track(s) saved."
         else:
             output = files[0]
             message = "Your file is ready."
@@ -269,9 +159,9 @@ def worker(job_id, url, mode, quality):
                     f.unlink(missing_ok=True)
         update(job_id, state="ready", progress=100, message=message, path=output, filename=output.name, size=output.stat().st_size, completed=len(files), finished=time.monotonic())
     except Exception as e:
-        logging.warning("Job %s failed: %s", job_id, e)
+        logging.warning("Job %s failed: %s", job_id, str(e) if isinstance(e, FlowlyError) else type(e).__name__)
         shutil.rmtree(work, ignore_errors=True)
-        public = str(e) if isinstance(e, RuntimeError) else "Processing failed. Please try a shorter authorized video."
+        public = str(e) if isinstance(e, FlowlyError) else "Processing failed. Please try a shorter authorized video."
         update(job_id, state="error", message=public, finished=time.monotonic())
     finally:
         cleanup()
@@ -304,7 +194,7 @@ def home():
 @app.get("/playlist")
 def tool_page():
     mode = request.path[1:]
-    info = {"mp3": ("YouTube MP3 Downloader", "Convert authorized YouTube audio to MP3 with selectable encoding quality."), "thumbnail": ("YouTube Thumbnail Downloader", "Preview and save available YouTube video thumbnails in JPG."), "playlist": ("YouTube Playlist to MP3 ZIP", "Convert up to five authorized playlist entries to MP3 and save a ZIP.")}
+    info = {"mp3": ("YouTube MP3 Downloader", "Convert authorized YouTube audio to MP3 with selectable encoding quality."), "thumbnail": ("YouTube Thumbnail Downloader", "Preview and save available YouTube video thumbnails in JPG."), "playlist": ("YouTube Playlist to MP3 ZIP", "Paste up to five authorized individual YouTube video links and save their MP3 files as a ZIP.")}
     title, desc = info[mode]
     return render_template("home.html", title=title, description=desc, canonical=request.path, mode=mode)
 
@@ -358,7 +248,7 @@ def start():
     if body.get("authorized") is not True:
         return jsonify(error="Confirm that you are allowed to download this content."), 400
     try:
-        url, _ = parse_url(body.get("url"), mode)
+        url = parse_batch(body.get("url")) if mode == "playlist" else parse_url(body.get("url"), mode)[0]
     except ValueError as e:
         return jsonify(error=str(e)), 400
     cleanup()

@@ -11,8 +11,9 @@
     {% endfor %}
   </nav>
   <form id="download-form" class="tool-form" data-mode="{{ mode }}">
-    <label for="url">YouTube {{ 'playlist' if mode == 'playlist' else 'video' }} URL</label>
-    <div class="input-row"><input type="url" name="url" id="url" placeholder="{{ 'https://www.youtube.com/playlist?list=…' if mode == 'playlist' else 'https://www.youtube.com/watch?v=…' }}" required autocomplete="off" maxlength="1000"><button class="secondary" type="button" id="paste">Paste</button></div>
+    <label for="url">{{ 'YouTube video links (one per line)' if mode == 'playlist' else 'YouTube video URL' }}</label>
+    {% if mode == "playlist" %}<div class="input-row"><textarea name="url" id="url" rows="4" placeholder="Paste up to 5 individual YouTube video links" required maxlength="5000"></textarea><button class="secondary" type="button" id="paste">Paste</button></div>{% else %}
+    <div class="input-row"><input type="url" name="url" id="url" placeholder="{{ 'https://www.youtube.com/playlist?list=…' if mode == 'playlist' else 'https://www.youtube.com/watch?v=…' }}" required autocomplete="off" maxlength="1000"><button class="secondary" type="button" id="paste">Paste</button></div>{% endif %}
     <label for="quality">{{ 'Image size' if mode == 'thumbnail' else 'Quality' }}</label>
     <div class="select-wrap"><select id="quality" name="quality">
       {% if mode == 'video' %}<option value="720">Up to 720p · MP4</option><option value="480">Up to 480p · MP4</option><option value="360">Up to 360p · MP4</option>
@@ -27,12 +28,12 @@
     </div>
     {% if mode == 'thumbnail' %}<div id="preview" hidden class="preview"><img id="thumbnail-image" alt="Selected YouTube thumbnail" decoding="async"><p id="preview-note"></p></div>{% endif %}
   </form>
-  <div class="tool-note">{% if mode == 'thumbnail' %}Thumbnail availability depends on the original video. Choose another size if needed.{% elif mode == 'playlist' %}Free server limit: first 5 playlist entries, up to 10 minutes per track and 80 MiB total.{% else %}Free server limit: up to 20 minutes and 80 MiB per file. One media job at a time.{% endif %}</div>
+  <div class="tool-note">{% if mode == 'thumbnail' %}Thumbnail availability depends on the original video. Choose another size if needed.{% elif mode == 'playlist' %}Up to 5 individual video links, 10 minutes per track and 80 MiB total. Full playlist URLs are not supported by the provider.{% else %}Free server limit: up to 20 minutes and 80 MiB per file. One media job at a time.{% endif %}</div>
 </section>
 <section class="steps">
   <h2>How to use XIOOY</h2>
   <div class="step-grid">
-    <div><span class="step-mark">01</span><h3>Copy the link</h3><p>Open a video or playlist you are allowed to save, then copy its YouTube URL.</p></div>
+    <div><span class="step-mark">01</span><h3>Copy the link</h3><p>Open a video you are allowed to save, then copy its YouTube URL.</p></div>
     <div><span class="step-mark">02</span><h3>Choose a format</h3><p>Pick the file type and quality that fit your device and intended use.</p></div>
     <div><span class="step-mark">03</span><h3>Save your file</h3><p>Confirm permission, prepare the download, and save it when ready.</p></div>
   </div>
@@ -40,7 +41,7 @@
 <section class="faq">
   <h2>Common questions</h2>
   <details><summary>Can I download any YouTube video?</summary><p>No. Only use the tool when you have permission and the platform allows the download. Private, restricted, live and unavailable content may not work.</p></details>
-  <details><summary>Why is the server sometimes slow or unavailable?</summary><p>Free hosting can sleep when idle, has limited resources, and YouTube may reject cloud-based requests. Try later or use an official download option.</p></details>
+  <details><summary>Why is the server sometimes slow or unavailable?</summary><p>Free hosting can sleep when idle, has limited resources, and the media provider or source may temporarily refuse requests. Try later or use an official download option.</p></details>
   <details><summary>How long are my files available?</summary><p>Prepared media is temporary and may expire after about 20 minutes or sooner if the free server restarts or reaches its storage limit.</p></details>
   <details><summary>Does 320 kbps improve the original recording?</summary><p>No. A higher encoding bitrate cannot recover detail lost in the original source. See our <a href="/blog/mp3-128-192-320-kbps">MP3 bitrate guide</a>.</p></details>
 </section>

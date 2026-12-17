@@ -5,7 +5,6 @@ import zipfile
 import xml.etree.ElementTree as ET
 from unittest.mock import patch
 import app
-import yt_dlp
 
 URL = "https://www.youtube.com/watch?v=ABCDEFGHIJK"
 PLAYLIST = "https://www.youtube.com/playlist?list=PL123456789abcdef"
@@ -34,7 +33,8 @@ class SiteTests(unittest.TestCase):
         for u in ["https://youtube.com.evil.com/watch?v=ABCDEFGHIJK","http://127.0.0.1/watch?v=ABCDEFGHIJK", "file:///etc/passwd","https://youtube.com:8080/watch?v=ABCDEFGHIJK","https://user@youtube.com/watch?v=ABCDEFGHIJK", "https://www.youtube.com/redirect?q=http://localhost"]:
             with self.assertRaises(ValueError):
                 app.parse_url(u,"video")
-        self.assertEqual(app.parse_url(PLAYLIST,"playlist")[0],PLAYLIST)
+        self.assertEqual(app.parse_batch(URL+"\nhttps://youtu.be/ABCDEFGHIJK"),[URL])
+        with self.assertRaises(ValueError): app.parse_batch(PLAYLIST)
 
     def test_validation(self):
         defaults = dict(url=URL,mode="video",quality="720",authorized=True)
@@ -42,14 +42,6 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(self.c.post("/api/start",json={**defaults,**bad}).status_code,400)
         self.assertEqual(self.c.get("/api/status/unknown").status_code,404)
         self.assertEqual(self.c.get("/api/file/unknown").status_code,404)
-
-    def test_commands(self):
-        for mode,quality in [("mp3","192"),("video","720"),("playlist","128")]:
-            cmd = app.command_for(PLAYLIST if mode=="playlist" else URL,mode,quality,app.JOBS_DIR)
-            parsed = yt_dlp.parse_options(cmd[3:])
-            self.assertTrue(parsed.ydl_opts)
-            self.assertIn("--ignore-config",cmd)
-            self.assertIn("--no-cache-dir",cmd)
 
     def test_background_results(self):
         def fake(job_id,url,mode,quality,work):
@@ -59,9 +51,9 @@ class SiteTests(unittest.TestCase):
                 (work/"001_sample.mp3").write_bytes(b"test mp3")
                 if mode == "playlist":
                     (work/"002_sample.mp3").write_bytes(b"test mp3 two")
-        with patch.object(app,"run_download",fake):
+        with patch.object(app,"process_media",fake):
             for mode,quality in [("video","720"),("mp3","192"),("playlist","192"),("mp3","128"),("mp3","320")]:
-                r = self.c.post("/api/start",json=dict(url=PLAYLIST if mode=="playlist" else URL,mode=mode,quality=quality,authorized=True))
+                r = self.c.post("/api/start",json=dict(url=URL+"\nhttps://youtu.be/12345678901" if mode=="playlist" else URL,mode=mode,quality=quality,authorized=True))
                 self.assertEqual(r.status_code,202)
                 job = r.json["job"]
                 for _ in range(100):
@@ -97,24 +89,6 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(r.data,b"\xff\xd8fakejpg")
                 r.close()
 
-    def test_diagnostics(self):
-        self.assertIn("player response", app.classify_download_failure(["ERROR: Failed to extract any player response"]))
-        self.assertIn("network", app.classify_download_failure(["WARNING: Read timed out", "ERROR: Failed to extract any player response"]))
-        self.assertIn("refused", app.classify_download_failure(["ERROR: HTTP Error 403: Forbidden"]))
-        self.assertIn("requires access", app.classify_download_failure(["ERROR: Sign in to confirm you're not a bot"]))
-        self.assertNotIn("secret", app.safe_log_line("ERROR https://example.com/?token=secret"))
-
-    def test_subprocess_diagnostics(self):
-        import tempfile, sys
-        from pathlib import Path
-        with tempfile.TemporaryDirectory() as tmp:
-            cmd = [sys.executable, "-c", "import sys; print('WARNING: Unable to download API page: Read timed out', flush=True); print('ERROR: Failed to extract any player response', flush=True); sys.exit(1)"]
-            with patch.object(app, "command_for", return_value=cmd):
-                with self.assertLogs(level="WARNING") as logs:
-                    with self.assertRaisesRegex(RuntimeError, "network or timeout"):
-                        app.run_download("test-job", URL, "mp3", "192", Path(tmp))
-                self.assertTrue(any("Read timed out" in line for line in logs.output))
-
     def test_busy_capacity(self):
         import threading
         start=threading.Event()
@@ -123,7 +97,7 @@ class SiteTests(unittest.TestCase):
             start.set()
             if not release.wait(3): raise RuntimeError("Test timed out")
             (work/"sample.mp3").write_bytes(b"test mp3")
-        with patch.object(app,"run_download",hold):
+        with patch.object(app,"process_media",hold):
             payload=dict(url=URL, mode="mp3", quality="192", authorized=True)
             first=self.c.post("/api/start",json=payload)
             self.assertEqual(first.status_code,202)

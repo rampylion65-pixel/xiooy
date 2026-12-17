@@ -436,7 +436,7 @@
       {
         "heading": "Use manageable batches",
         "paragraphs": [
-          "Long playlists can contain removed entries, restricted videos or recordings with very different durations. XIOOY's free tier processes up to the first five entries, with up to ten minutes per track and a final archive limit of 80 MiB. An unavailable entry may be omitted; inspect the finished archive rather than assuming that every playlist item was included."
+          "Long playlists can contain removed entries, restricted videos or recordings with very different durations. XIOOY accepts up to five individual video links, one per line, with up to ten minutes per track and a final archive limit of 80 MiB. The provider does not support full playlist URLs. A failed track stops the batch; use a permitted available video instead."
         ]
       },
       {
@@ -520,7 +520,7 @@
       {
         "heading": "Free-server limits are deliberate",
         "paragraphs": [
-          "XIOOY processes at most the first five playlist entries and accepts up to ten minutes per track. Its final archive must remain below 80 MiB. Some entries can be skipped if they fail or exceed limits, and a failed conversion may produce no archive at all. A cloud server may also be denied access to a source."
+          "XIOOY processes up to five individual video links and accepts up to ten minutes per track. Its final archive must remain below 80 MiB. Full playlist URLs are not supported, and a failed conversion stops the batch. A cloud server may also be denied access to a source."
         ]
       },
       {
@@ -570,7 +570,7 @@
       {
         "heading": "Start with the link",
         "paragraphs": [
-          "Confirm that the address points to the intended video or playlist and uses the appropriate tool. A video link will not necessarily work as a playlist link. Copy the clean share address from the source and remove unrelated text. If the source page no longer works, a download service is unlikely to fix the underlying issue."
+          "Confirm that the address points to the intended video and uses the appropriate tool. For a batch, enter individual video links on separate lines. Copy the clean share address from the source and remove unrelated text. If the source page no longer works, a download service is unlikely to fix the underlying issue."
         ]
       },
       {

@@ -11,3 +11,13 @@ services:
         value: https://xiooy.com
       - key: TRUST_PROXY
         value: "1"
+      - key: FLOWLY_POOL_AUTHORIZED
+        value: "1"
+      - key: FLOWLY_API_KEY_1
+        sync: false
+      - key: FLOWLY_API_KEY_2
+        sync: false
+      - key: FLOWLY_API_KEY_3
+        sync: false
+      - key: FLOWLY_API_KEY_4
+        sync: false
