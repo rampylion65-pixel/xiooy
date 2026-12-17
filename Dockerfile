@@ -6,6 +6,7 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PORT=10000
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+RUN python -m yt_dlp --version && node --version && ffmpeg -version | head -n 1
 RUN groupadd -r appuser && useradd -r -g appuser -m appuser
 COPY . .
 USER appuser

@@ -12,8 +12,6 @@ PLAYLIST = "https://www.youtube.com/playlist?list=PL123456789abcdef"
 class SiteTests(unittest.TestCase):
     def setUp(self):
         self.c = app.app.test_client()
-        with app.LOCK:
-            app.HITS.clear()
         self.c.testing = True
 
     def test_pages_and_sitemap(self):
@@ -62,7 +60,7 @@ class SiteTests(unittest.TestCase):
                 if mode == "playlist":
                     (work/"002_sample.mp3").write_bytes(b"test mp3 two")
         with patch.object(app,"run_download",fake):
-            for mode,quality in [("video","720"),("mp3","192"),("playlist","192")]:
+            for mode,quality in [("video","720"),("mp3","192"),("playlist","192"),("mp3","128"),("mp3","320")]:
                 r = self.c.post("/api/start",json=dict(url=PLAYLIST if mode=="playlist" else URL,mode=mode,quality=quality,authorized=True))
                 self.assertEqual(r.status_code,202)
                 job = r.json["job"]
@@ -92,11 +90,55 @@ class SiteTests(unittest.TestCase):
                 assert req.full_url == "https://i.ytimg.com/vi/ABCDEFGHIJK/hqdefault.jpg"
                 return FakeResponse()
         with patch.object(app,"build_opener",return_value=Opener()):
-            r=self.c.post("/api/thumbnail",json=dict(url=URL,quality="hqdefault",authorized=True))
-            self.assertEqual(r.status_code,200)
-            self.assertEqual(r.mimetype,"image/jpeg")
-            self.assertEqual(r.data,b"\xff\xd8fakejpg")
-            r.close()
+            for _ in range(17):
+                r=self.c.post("/api/thumbnail",json=dict(url=URL,quality="hqdefault",authorized=True))
+                self.assertEqual(r.status_code,200)
+                self.assertEqual(r.mimetype,"image/jpeg")
+                self.assertEqual(r.data,b"\xff\xd8fakejpg")
+                r.close()
+
+    def test_diagnostics(self):
+        self.assertIn("player response", app.classify_download_failure(["ERROR: Failed to extract any player response"]))
+        self.assertIn("network", app.classify_download_failure(["WARNING: Read timed out", "ERROR: Failed to extract any player response"]))
+        self.assertIn("refused", app.classify_download_failure(["ERROR: HTTP Error 403: Forbidden"]))
+        self.assertIn("requires access", app.classify_download_failure(["ERROR: Sign in to confirm you're not a bot"]))
+        self.assertNotIn("secret", app.safe_log_line("ERROR https://example.com/?token=secret"))
+
+    def test_subprocess_diagnostics(self):
+        import tempfile, sys
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            cmd = [sys.executable, "-c", "import sys; print('WARNING: Unable to download API page: Read timed out', flush=True); print('ERROR: Failed to extract any player response', flush=True); sys.exit(1)"]
+            with patch.object(app, "command_for", return_value=cmd):
+                with self.assertLogs(level="WARNING") as logs:
+                    with self.assertRaisesRegex(RuntimeError, "network or timeout"):
+                        app.run_download("test-job", URL, "mp3", "192", Path(tmp))
+                self.assertTrue(any("Read timed out" in line for line in logs.output))
+
+    def test_busy_capacity(self):
+        import threading
+        start=threading.Event()
+        release=threading.Event()
+        def hold(job_id,url,mode,quality,work):
+            start.set()
+            if not release.wait(3): raise RuntimeError("Test timed out")
+            (work/"sample.mp3").write_bytes(b"test mp3")
+        with patch.object(app,"run_download",hold):
+            payload=dict(url=URL, mode="mp3", quality="192", authorized=True)
+            first=self.c.post("/api/start",json=payload)
+            self.assertEqual(first.status_code,202)
+            self.assertTrue(start.wait(2))
+            try:
+                second=self.c.post("/api/start",json=payload)
+                self.assertEqual(second.status_code,503)
+                self.assertIn("processing",second.json["error"])
+            finally:
+                release.set()
+            for _ in range(100):
+                state=self.c.get("/api/status/"+first.json["job"]).json
+                if state["state"] in {"ready","error"}: break
+                time.sleep(.01)
+            self.assertEqual(state["state"],"ready")
 
 if __name__ == "__main__":
     unittest.main()

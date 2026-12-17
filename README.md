@@ -4,6 +4,16 @@ YouTube MP4, MP3, JPG thumbnail ra playlist MP3 ZIP tools, Founder page (Trader 
 
 Yo project tapai ko purano app.py ko playlist/MP3 ZIP ra background progress concept lai base banayera Render Free ko lagi redesign gareko ho. Original app.py change gareko chaina.
 
+## V2 update (existing Render deployment)
+
+- Purano 3 requests / 10 minutes ra thumbnail time-based request limit hataeko chha.
+- One active media job, 80 MiB output, duration ra processing limits chai rakheko chha.
+- Official newer yt-dlp nightly release 2026.12.14.235905.dev0 pin gareko chha; dependency install/build ma Node, FFmpeg ra yt-dlp version verify hunchha.
+- Network timeout 25 seconds, bounded retry, detailed warnings ra classified error messages.
+- Render backend live YouTube test gareko chaina; extractor update le player response problem solve garna sakchha, tara network/YouTube restrictions bhaye guarantee chaina. Cookies, proxies or access-control bypass features chainan.
+- Existing GitHub repo ma V2 ZIP ka files root mai overwrite garnus (app.py, requirements.txt, Dockerfile, templates/policy.html, README.md, tests/test_app.py changed). Commit/push main, Render auto-deploy ko wait garnus. DNS change nagarnus.
+- If error remains, Render Logs ma yt-dlp warning (especially network timeout, 403, or player response message) check garnus. Temporary detailed debug garna Render Environment ma YTDLP_DEBUG=1 set garna milchha; diagnosis pachi remove garnus.
+
 ## 1. GitHub ma upload garnus
 
 1. ZIP extract garnus.
@@ -90,7 +100,7 @@ Official guides:
 
 - 15 minutes inactive huda Render sleep hunchha; next visitor aaye start hunchha, around one minute lagna sakchha. Tapai ko PC off bhaye pani cloud service independent chha.
 - Free workspace ma current bandwidth/storage/compute caps chhan. Public website ma downloads le bandwidth quickly consume garchha. Current pricing hernus.
-- App limit: one media job at a time; 3 jobs / 10 minutes per client, global 12 / 10 minutes; thumbnail rate limits separate.
+- App limit: no per-IP or global time-based request cap. One media conversion and up to three thumbnail requests can process simultaneously. Render free bandwidth and hosting limits still apply.
 - MP4 360/480/720p ceiling; MP3 128/192/320 kbps encoding; source quality ra formats availability ma depend garchha.
 - Single video: up to 20 min. Playlist: first 5 entries, each up to 10 min.
 - Final file/ZIP: 80 MiB maximum. Temporary processing budget: about 240 MiB per active job. Job timeout: 7 minutes.

@@ -14,7 +14,7 @@ import threading
 import time
 import uuid
 import zipfile
-from collections import defaultdict, deque
+from collections import deque
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
@@ -38,7 +38,6 @@ TTL = 20 * 60
 MAX_RESULTS = 4
 JOBS = {}
 LOCK = threading.RLock()
-HITS = defaultdict(deque)
 THUMB_SLOTS = threading.BoundedSemaphore(3)
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 LIST_RE = re.compile(r"^[A-Za-z0-9_-]{10,100}$")
@@ -80,27 +79,6 @@ def parse_url(raw, mode):
     except (ValueError, TypeError):
         raise ValueError("Use a valid YouTube " + ("playlist" if mode == "playlist" else "video") + " link.")
 
-def rate_allowed(kind, limit, seconds):
-    key = (kind, request.remote_addr or "unknown")
-    now = time.monotonic()
-    with LOCK:
-        for k in list(HITS):
-            while HITS[k] and HITS[k][0] <= now - 600:
-                HITS[k].popleft()
-            if not HITS[k]:
-                del HITS[k]
-        if len(HITS) >= 2000 and key not in HITS:
-            return False
-        for k, cap in ((key, limit), ((kind, "*global*"), limit * 4)):
-            hits = HITS[k]
-            while hits and hits[0] <= now - seconds:
-                hits.popleft()
-            if len(hits) >= cap:
-                return False
-        HITS[key].append(now)
-        HITS[(kind, "*global*")].append(now)
-        return True
-
 def update(job_id, **values):
     with LOCK:
         if job_id in JOBS:
@@ -124,8 +102,9 @@ threading.Thread(target=janitor, daemon=True).start()
 def command_for(url, mode, quality, work):
     playlist = mode == "playlist"
     command = [sys.executable, "-m", "yt_dlp", "--ignore-config", "--no-cache-dir",
-      "--js-runtimes", "node", "--no-colors", "--no-warnings", "--no-simulate",
-      "--socket-timeout", "15", "--retries", "1", "--fragment-retries", "1",
+      "--js-runtimes", "node", "--no-colors", "--no-simulate",
+      "--socket-timeout", "25", "--retries", "2", "--fragment-retries", "2",
+      "--extractor-retries", "2", "--retry-sleep", "extractor:linear=1::1",
       "--concurrent-fragments", "1", "--max-filesize", "80M", "--restrict-filenames",
       "--no-overwrites", "--no-write-thumbnail", "--no-write-info-json",
       "--no-write-subs", "--no-write-auto-subs", "--newline", "--progress",
@@ -141,6 +120,9 @@ def command_for(url, mode, quality, work):
         command += ["--format", f"bv[ext=mp4][vcodec^=avc1][height<={quality}]+ba[ext=m4a]/b[ext=mp4][height<={quality}]", "--merge-output-format", "mp4", "--remux-video", "mp4"]
     else:
         command += ["--format", "bestaudio/best", "--extract-audio", "--audio-format", "mp3", "--audio-quality", quality]
+    # Optional verbose diagnostics for the site operator, not exposed to visitors.
+    if os.getenv("YTDLP_DEBUG") == "1":
+        command.append("--verbose")
     return command + ["--", url]
 
 def kill_process(proc):
@@ -164,6 +146,31 @@ def work_size(work):
             pass
     return total
 
+def classify_download_failure(lines):
+    """Provide a useful but non-sensitive reason, without exposing raw logs."""
+    text = " ".join(lines).lower()
+    if any(x in text for x in ("sign in to confirm", "login_required", "private video", "members-only", "age-restricted", "not available in your country")):
+        return "YouTube requires access or restricts this video. Use an official permitted download option."
+    if any(x in text for x in ("403 forbidden", "http error 403", "http error 429", "too many requests")):
+        return "YouTube refused or throttled the cloud server request. Try again later or use an official permitted download option."
+    if "certificate verify failed" in text or "certificate_verify_failed" in text:
+        return "The server could not establish a trusted connection to YouTube. Check the hosting logs."
+    if any(x in text for x in ("timed out", "timeout", "unable to download api page", "connection refused", "temporary failure in name resolution", "network is unreachable", "failed to resolve")):
+        return "The server could not retrieve YouTube's player data (network or timeout). Try again later or use an official download option."
+    if "failed to extract any player response" in text:
+        return "YouTube player response could not be retrieved. The cloud server or extractor may be affected. Try a different authorized public video or an official download option."
+    if "requested format is not available" in text or "no video formats" in text:
+        return "YouTube did not offer a compatible stream. Try a different quality or an authorized public video."
+    if "ffmpeg" in text or "ffprobe" in text:
+        return "The server could not convert the media with FFmpeg. Check the server logs."
+    if "video unavailable" in text or "no longer available" in text:
+        return "This video is unavailable. Check the link and permissions."
+    return "YouTube did not provide a downloadable format. The item may be restricted, too long, unavailable, or blocked for this cloud server."
+
+def safe_log_line(line):
+    # Avoid publishing signed media URLs, credentials or other long request data.
+    return re.sub(r"https?://[^\s]+", "[URL removed]", line)[:600]
+
 def run_download(job_id, url, mode, quality, work):
     args = command_for(url, mode, quality, work)
     proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", bufsize=1, start_new_session=(os.name == "posix"))
@@ -183,10 +190,11 @@ def run_download(job_id, url, mode, quality, work):
                 lines.put(None, timeout=1)
             except queue.Full:
                 pass
-    threading.Thread(target=reader, daemon=True).start()
+    output_reader = threading.Thread(target=reader, daemon=True)
+    output_reader.start()
     end = time.monotonic() + JOB_TIMEOUT
     done = 0
-    errors = deque(maxlen=8)
+    diagnostics = deque(maxlen=20)
     try:
         while True:
             if time.monotonic() > end:
@@ -196,7 +204,7 @@ def run_download(job_id, url, mode, quality, work):
             try:
                 line = lines.get(timeout=.7)
             except queue.Empty:
-                if proc.poll() is not None:
+                if proc.poll() is not None and not output_reader.is_alive():
                     break
                 continue
             if line is None:
@@ -210,14 +218,19 @@ def run_download(job_id, url, mode, quality, work):
             elif line.startswith("XIOOY_DONE:"):
                 done += 1
                 update(job_id, message="Finalizing media", progress=99, completed=done)
-            elif "ERROR" in line.upper():
-                errors.append(line[:500])
+            elif "ERROR" in line.upper() or "WARNING" in line.upper():
+                diagnostics.append(safe_log_line(line))
+                logging.warning("yt-dlp [%s]: %s", job_id[:8], diagnostics[-1])
+            elif os.getenv("YTDLP_DEBUG") == "1" and (line.startswith("[debug]") or line.startswith("[youtube]")):
+                logging.warning("yt-dlp debug [%s]: %s", job_id[:8], safe_log_line(line))
         code = proc.wait(timeout=10)
         if code and mode != "playlist":
-            logging.warning("yt-dlp failed (%s): %s", code, " | ".join(errors))
-            raise RuntimeError("YouTube did not provide a downloadable format. The item may be restricted, too long, unavailable, or blocked for this cloud server.")
-        if errors:
-            logging.info("yt-dlp reported: %s", " | ".join(errors))
+            logging.warning("yt-dlp failed (%s) [%s]: %s", code, job_id[:8], " | ".join(diagnostics))
+            raise RuntimeError(classify_download_failure(diagnostics))
+        if diagnostics and done == 0:
+            raise RuntimeError(classify_download_failure(diagnostics))
+        if diagnostics:
+            logging.warning("yt-dlp completed with warnings [%s]: %s", job_id[:8], " | ".join(diagnostics))
     finally:
         kill_process(proc)
         if proc.stdout:
@@ -351,9 +364,7 @@ def start():
     cleanup()
     with LOCK:
         if any(j["state"] in {"queued", "running"} for j in JOBS.values()):
-            return jsonify(error="The free server is busy. Try again in a moment."), 429
-        if not rate_allowed("media", 3, 600):
-            return jsonify(error="Download rate limit reached. Wait a few minutes and try again."), 429
+            return jsonify(error="Another download is processing. Wait until it finishes, then try again."), 503, {"Retry-After": "10"}
         job_id = uuid.uuid4().hex
         JOBS[job_id] = {"state": "queued", "progress": 0, "completed": 0, "message": "Preparing download"}
         threading.Thread(target=worker, args=(job_id, url, mode, quality), daemon=True).start()
@@ -387,8 +398,8 @@ def thumbnail():
     size = body.get("quality")
     if not isinstance(size, str) or size not in THUMBS:
         return jsonify(error="Invalid image size."), 400
-    if not rate_allowed("thumb", 15, 60) or not THUMB_SLOTS.acquire(blocking=False):
-        return jsonify(error="Too many thumbnail requests. Try again shortly."), 429
+    if not THUMB_SLOTS.acquire(blocking=False):
+        return jsonify(error="The thumbnail server is currently busy. Try again shortly."), 503, {"Retry-After": "3"}
     try:
         url = f"https://i.ytimg.com/vi/{vid}/{size}.jpg"
         with build_opener(NoRedirect()).open(Request(url, headers={"User-Agent": "XIOOY/1.0"}), timeout=8) as res:
