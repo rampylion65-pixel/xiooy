@@ -1,104 +1,104 @@
-# XIOOY — Flowly V3 (Render)
+# XIOOY — Opachi RapidAPI V4 (Render)
 
-Existing XIOOY site ko complete update: MP4, MP3, thumbnail, up to five
-individual video links ko MP3 ZIP, Founder (Trader Pasang), 24 original
-blog posts, SEO tags, sitemap.xml, robots.txt ra responsive design.
+Existing XIOOY site ko complete update. Opachi RapidAPI v2 integration,
+MP4 video, MP3 audio, thumbnails, up to five individual links ko MP3 ZIP,
+Trader Pasang founder page, 24 blog posts, sitemap/robots and responsive UI.
 
-## Existing Render site update
+## Existing Render service update
 
-1. ZIP extract garera existing GitHub repository ko root ma files copy garnus.
-2. Git Bash ma afno existing repository kholnus, changes commit/push garnus.
-3. https://dashboard.render.com/ ma xiooy.com serve garne existing Web Service
-   kholnus. Environment ma tala ko values add garnus. Real keys lai GitHub,
-   public frontend, screenshots, logs wa chat ma narakhnus.
+1. RapidAPI ma Opachi YouTube MP4/MP3 Downloader Basic plan active chha bhane
+   afno dashboard bata API key linus. Screenshot/chat ma exposed bhayeko key
+   regenerate garnus. Actual keys public GitHub, screenshots wa frontend ma
+   narakhnus.
+2. Render ma xiooy.com serve garne existing Web Service -> Environment ma:
+   - RAPIDAPI_KEY = afno active RapidAPI application key
+   - SITE_URL = https://xiooy.com (existing)
+   - TRUST_PROXY = 1 (existing)
+3. V3 GitHub clone ko root ma V4 ZIP ka files copy garnus, obsolete tracked
+   Flowly adapter/tests hataunus, commit ra push garnus. Git Bash example,
+   after extracting the ZIP to Downloads/XIOOY-RapidAPI-V4:
 
-| Environment variable | Value |
-|---|---|
-| FLOWLY_API_KEY_1 | First authorized key |
-| FLOWLY_API_KEY_2 | Second authorized key |
-| FLOWLY_API_KEY_3 | Third authorized key |
-| FLOWLY_API_KEY_4 | Fourth authorized key |
-| FLOWLY_POOL_AUTHORIZED | 1 |
-| SITE_URL | https://xiooy.com |
-| TRUST_PROXY | 1 |
+```bash
+cd ~/Downloads/xiooy-flowly-repo &&
+git pull --ff-only origin main &&
+cp -a ~/Downloads/XIOOY-RapidAPI-V4/. . &&
+git rm --ignore-unmatch flowly.py tests/test_flowly.py &&
+git add -A &&
+git commit -m "XIOOY Opachi RapidAPI V4" &&
+git push origin main
+```
 
-4. Save Changes / Deploy garnus. Render ko runtime Docker ra Free instance
-   rakhnu. Dockerfile le Python ra FFmpeg install garchha. New Render service,
-   custom domain, DNS change athawa PC 24 ghanta on garnu pardaina.
-5. Logs ma "Flowly provider slot 1: HTTP 200" jasto status dekhinchha.
-   Credentials ra signed links log hudainan. Afnai authorized public video
-   bata MP3, MP4, ra thumbnail test garnus.
+   Use only the actual existing clone and confirm it has no uncommitted work.
+   V4 uses only RAPIDAPI_KEY, not any FLOWLY_* variables. Old Flowly variables
+   can be removed on Render after confirming V4 is live, if no other apps need
+   them. No DNS or custom domain changes required; use existing service.
+4. Render deploy finish bhayepachi authorized short public video test garnus.
+   Logs ma "Opachi create: HTTP 200", "Opachi status: HTTP 200" (or other
+   successful 2xx status) dekhinchha. The provider's FINISH state and a
+   verified saved file are required for a successful download.
 
-## Authorized quota pool
+## API flow and formats
 
-- Operator le Flowly bata multi-account pooling ko permission paeko
-  bhanera confirm garepachi matra FLOWLY_POOL_AUTHORIZED=1 garnus.
-- Each authorized account ko 100 free **Tools API requests/day** shared
-  quota ho; the same account's multiple keys share that quota. Four independent,
-  explicitly authorized account quotas bhaye up to 400 free requests/day.
-  API response success bhaye pani file download hunchha bhanne guarantee chaina.
-- **Free-only: all four Flowly wallet balances $0 rakhnu, auto-funding nagarnu.**
-  Flowly le remaining balance bhaye free quota pachi $0.002/request charge
-  garna sakchha. App le 402 status matra quota exhausted/insufficient balance
-  signal manchha. App ko in-memory state le billing cap enforce gardaina.
-- Key 1 first, 402 aaye key 2, then 3, then 4. Duplicate keys deduplicate
-  hunchhan. A 402 key is temporarily skipped according to Retry-After,
-  otherwise 30 minutes, then provider is checked again on a new user request.
-  Provider le daily reset manage garchha; exact reset time confirmed chaina.
-  Render restart bhaye local cooldown reset hunchha but provider quota remains.
-- A 429 throttling response pauses requests instead of switching keys.
-  401, 403, bad links, media host denial and other errors do not switch keys.
-  All keys exhausted bhaye quota reset pachi matra try garnus.
-- Official docs: https://flowlycore.com/developers/
-  API dashboard: https://flowlycore.com/dashboard/api-access/
+- RapidAPI host: youtube-mp4-mp3-downloader.p.rapidapi.com
+- POST /api/v2/request creates one job, with video ID and format options.
+- GET /api/v2/request/status?uid=... polls every ~3 seconds until FINISH /
+  ERROR / EXPIRED. No duplicate create requests or automatic provider retry.
+- MP4: type merged, container mp4, maximum 360/480/720p. Basic may return
+  AV1 or VP9 video; older devices may not decode these. H.264 is not requested
+  since the provider restricts it to paid plans.
+- MP3: type audio, container m4a; FFmpeg converts AAC audio locally to actual
+  128/192/320 kbps MP3. The native MP3 API is restricted to the provider's
+  MEGA plan; V4 requests only the Basic-compatible M4A file.
+- XIOOY downloads the short-lived provider file on Render with size and time
+  bounds, validates the stream with FFprobe, converts/remuxes and presents a
+  temporary file. The RapidAPI key is never sent to the media file host.
+- Thumbnail direct YouTube image host; no RapidAPI media job needed.
+- MP3 ZIP: up to 5 individual video links, one per line. Full YouTube playlist
+  URLs unsupported. Each track creates a separate metered job.
+- Provider's API quotas, bandwidth and allowed content still apply.
 
-## Formats and limits
+## Free usage, billing and limits
 
-- MP4 up to 720p, 480p, 360p (available quality at or below the selected limit).
-  Video-only stream lai available audio sanga FFmpeg le merge garchha.
-- MP3 output at 128/192/320 kbps encoding, source quality improved hudaina.
-  Flowly example M4A audio stream lai local FFmpeg le real MP3 ma convert garchha.
-- MP3 ZIP: full playlist URL Flowly API docs ma supported chaina. One to five
-  individual video links, one per line paste garnus. Each track uses a separate
-  API request; a failed track fails the ZIP rather than delivering partial files.
-- Thumbnail direct YouTube image host bata aunchha; Flowly API quota use hudaina.
-- Single file up to 20 min and 80 MiB; ZIP up to 5 tracks of 10 min each and
-  80 MiB total. One media job concurrently; up to three thumbnail requests.
-- Results temporary (20 min or sooner) and up to four completed results.
-  Processing time budget approx 7 min. Render may suspend or restart.
-- Returned signed media links may be expired, IP-restricted or unavailable on
-  Render. Flowly API success does not guarantee media transfer; no access-control
-  bypass or alternate provider is used. Flowly is the sole media extraction API.
-- This is a public tool for media with download permission and platform-allowed
-  use. Do not upload credentials or use private/restricted media.
+Confirm the current Basic plan and remaining download units, request allowance,
+and any platform bandwidth/overage charges in the RapidAPI dashboard. A
+free subscription does not necessarily mean unlimited free downloads.
+Each create request consumes applicable download units, and status polling
+counts against request allowance. Do not add paid services unless you knowingly
+choose them. 429 stops API requests for Retry-After (or 60 seconds when absent).
+No multi-account rotation or bypass. A quota/cooldown in process memory is
+not a guaranteed billing cap. Keep track of usage on the provider's dashboard.
 
-## New deploy only (not needed for existing site)
+Render limits preserved: at most one concurrent media job, up to 80 MiB output,
+20 minutes per single video (10 minutes per ZIP track). The size/duration are
+validated after the provider prepares the file, so failed or oversized files
+can already have consumed API quota. The combined job time limit is roughly
+7 minutes; files kept temporarily for 20 minutes or until the service restarts /
+storage cleanup occurs. Render free instance may sleep, restart, run out of
+bandwidth or be throttled. PC can be off.
 
-Render New Web Service -> connect own GitHub repository -> Docker runtime ->
-Free instance -> main branch -> root Dockerfile -> health check /health.
-Set environment variables as above. Existing custom domain should remain;
-new deployment instructions: https://render.com/docs/custom-domains and
-https://render.com/docs/configure-cloudflare-dns . Do not delete unrelated DNS
-records. For new Blueprint deployments only, render.yaml lists secret prompts.
-Free quotas, hosting bandwidth and availability can change.
+## Docs and operational notes
 
-## SEO
+- Opachi overview and documented endpoints:
+  https://rapidapi.com/opachi/api/youtube-mp4-mp3-downloader
+- Pricing: https://rapidapi.com/opachi/api/youtube-mp4-mp3-downloader/pricing
+- XIOOY remains restricted to permitted content; private/restricted material
+  and platform protection bypass are not supported.
+- Privacy text updated to identify RapidAPI and Opachi.
+- SEO: founder, 24 blog posts, sitemap.xml (32 URLs), robots.txt unchanged.
+  Search ranking and indexing are not guaranteed.
+- Docker includes Python, FFmpeg and FFprobe. Existing Render runtime Docker;
+  health endpoint /health. For new Blueprint only, render.yaml prompts for
+  RAPIDAPI_KEY.
 
-- https://xiooy.com/sitemap.xml (32 URLs)
-- https://xiooy.com/robots.txt
-- https://xiooy.com/founder
-- https://xiooy.com/blog (24 original posts)
-- Submit sitemap.xml in Google Search Console, verify important pages.
-  SEO ranking/indexing not guaranteed. Review privacy/terms before launch.
+## Tests
 
-## Local tests
-
-Python 3.12+, FFmpeg and FFprobe on PATH.
 ```bash
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
-python app.py
 ```
-Tests use simulated Flowly API/HTTP responses, generated local media and real
-FFmpeg conversion. Live API, live Render deployment and browser visual QA
-are not verified. Never put actual secrets in test fixtures.
+
+The V4 adapter tests use simulated API/status/error responses and generated
+local fixtures for actual FFmpeg MP3 and MP4 conversions. The user verified a
+real Opachi M4A transfer in Git Bash. V4's live Render integration and MP4
+network transfer have not been tested. The current build environment did not
+have Flask installed, so the existing Flask page/API suite was not rerun here.

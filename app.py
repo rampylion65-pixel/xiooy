@@ -18,7 +18,7 @@ from urllib.error import URLError
 from flask import Flask, abort, jsonify, render_template, request, send_file, Response
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.utils import secure_filename
-from flowly import FlowlyPool, FlowlyError, convert_media
+from opachi import OpachiClient, OpachiError, convert_media
 
 logging.basicConfig(level=logging.INFO)
 ROOT = Path(__file__).resolve().parent
@@ -32,7 +32,7 @@ PLAYLIST_DURATION = 10 * 60
 JOB_TIMEOUT = 420
 TTL = 20 * 60
 MAX_RESULTS = 4
-FLOWLY_POOL = FlowlyPool.from_environment()
+OPACHI_CLIENT = OpachiClient.from_environment()
 JOBS = {}
 LOCK = threading.RLock()
 THUMB_SLOTS = threading.BoundedSemaphore(3)
@@ -116,14 +116,14 @@ def process_media(job_id, url, mode, quality, work):
             used = sum(f.stat().st_size for f in work.glob("*.mp3"))
             remaining = MAX_BYTES - used - 4096
             if remaining <= 0:
-                raise FlowlyError("The batch exceeds the maximum ZIP size.")
-            convert_media(FLOWLY_POOL, link, "mp3", quality, work, max_bytes=remaining,
+                raise OpachiError("The batch exceeds the maximum ZIP size.")
+            convert_media(OPACHI_CLIENT, link, "mp3", quality, work, max_bytes=remaining,
                           max_duration=PLAYLIST_DURATION, deadline=deadline, notify=notify,
                           name=f"{index:03d}_")
     else:
         def notify(message, progress):
             update(job_id, message=message, progress=progress)
-        convert_media(FLOWLY_POOL, url, mode, quality, work, max_bytes=MAX_BYTES,
+        convert_media(OPACHI_CLIENT, url, mode, quality, work, max_bytes=MAX_BYTES,
                       max_duration=MAX_DURATION, deadline=deadline, notify=notify)
 
 def worker(job_id, url, mode, quality):
@@ -159,9 +159,9 @@ def worker(job_id, url, mode, quality):
                     f.unlink(missing_ok=True)
         update(job_id, state="ready", progress=100, message=message, path=output, filename=output.name, size=output.stat().st_size, completed=len(files), finished=time.monotonic())
     except Exception as e:
-        logging.warning("Job %s failed: %s", job_id, str(e) if isinstance(e, FlowlyError) else type(e).__name__)
+        logging.warning("Job %s failed: %s", job_id, str(e) if isinstance(e, OpachiError) else type(e).__name__)
         shutil.rmtree(work, ignore_errors=True)
-        public = str(e) if isinstance(e, FlowlyError) else "Processing failed. Please try a shorter authorized video."
+        public = str(e) if isinstance(e, OpachiError) else "Processing failed. Please try a shorter authorized video."
         update(job_id, state="error", message=public, finished=time.monotonic())
     finally:
         cleanup()
